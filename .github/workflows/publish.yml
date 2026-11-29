@@ -1,0 +1,60 @@
+name: Plugin marketplace
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: marketplace-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate plugins
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: 22, cache: pnpm}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - name: Build the Notion importer from reviewed source
+        run: |
+          rustup target add wasm32-wasip2 --toolchain 1.100.0
+          cargo +1.100.0 build --locked --release --target wasm32-wasip2 --manifest-path plugins/notion/Cargo.toml
+      - run: pnpm build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with: {name: reviewed-catalog, path: dist, retention-days: 1, if-no-files-found: error}
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: 22, cache: pnpm}
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with: {name: reviewed-catalog, path: dist}
+      - run: node scripts/sign.mjs
+      - name: Publish components and switch the signed index
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view catalog >/dev/null 2>&1; then
+            gh release create catalog --target "$GITHUB_SHA" --title "Braino plugin catalog" --notes "Reviewed plugin components and signed release catalog."
+          fi
+          gh release view catalog --json assets --jq '.assets[].name' > "$RUNNER_TEMP/existing-assets"
+          for file in dist/*.wasm; do
+            if ! grep -Fxq "$(basename "$file")" "$RUNNER_TEMP/existing-assets"; then gh release upload catalog "$file"; fi
+          done
+          gh release upload catalog dist/catalog.json --clobber
