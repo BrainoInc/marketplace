@@ -1,0 +1,88 @@
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { parsePluginManifest } from "@braino/plugin-runtime";
+import { verify } from "sigstore";
+
+const repository = "https://github.com/BrainoInc/marketplace";
+let pending;
+async function readPublishedCatalog() {
+  const response = await fetch(
+    repository + "/releases/download/catalog/catalog.json",
+    { signal: AbortSignal.timeout(12000) },
+  );
+  if (!response.ok) throw Error("Catalog download failed");
+  const { payload, bundle } = await response.json();
+  if (
+    typeof payload !== "string" ||
+    payload.length > 6_000_000 ||
+    !bundle?.messageSignature ||
+    bundle.dsseEnvelope
+  )
+    throw Error("Invalid signed catalog");
+  const bytes = Buffer.from(payload, "base64");
+  await verify(bundle, bytes, {
+    tufCachePath: join(tmpdir(), "braino-marketplace-tuf"),
+    certificateIdentityURI:
+      repository + "/.github/workflows/publish.yml@refs/heads/main",
+    certificateIssuer: "https://token.actions.githubusercontent.com",
+  });
+  return JSON.parse(bytes.toString()).flatMap((entry) => {
+    let manifest;
+    try {
+      manifest = parsePluginManifest(entry.manifest);
+    } catch {
+      return [];
+    }
+    const capabilities = Object.keys(manifest.capabilities);
+    if (
+      capabilities.length !== 1 ||
+      !["source.pull", "chat.complete"].includes(capabilities[0])
+    )
+      return [];
+    const fields = (schema) =>
+      Object.entries(schema?.properties ?? {}).map(([name, field]) => ({
+        name,
+        label: field.title ?? name,
+        required: schema.required?.includes(name) ?? false,
+      }));
+    return [
+      {
+        id: manifest.id,
+        name: manifest.name,
+        description: entry.description,
+        publisher: entry.publisher,
+        issuesUrl: entry.issuesUrl,
+        listing: entry.listing,
+        availableVersion: manifest.version,
+        network: manifest.permissions.network,
+        capabilities,
+        settings: fields(manifest.configurationSchema),
+        secrets: fields(manifest.secretSchema),
+        releaseKey: null,
+        expandedAccess: false,
+        grants: [],
+        configuration: {},
+      },
+    ];
+  });
+}
+export default async function catalog(request, response) {
+  if (request.method !== "GET")
+    return response.status(405).setHeader("Allow", "GET").end();
+  try {
+    pending ??= readPublishedCatalog().finally(() => {
+      pending = undefined;
+    });
+    const plugins = await pending;
+    response.setHeader(
+      "Cache-Control",
+      "public, max-age=30, s-maxage=60, stale-while-revalidate=300",
+    );
+    return response.status(200).json({ plugins });
+  } catch {
+    return response
+      .status(503)
+      .setHeader("Cache-Control", "no-store")
+      .json({ error: "Catalog unavailable" });
+  }
+}

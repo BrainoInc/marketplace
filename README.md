@@ -2,6 +2,8 @@
 
 This repository is the release catalog for Braino Open and Braino Hosted. Developers submit versioned WebAssembly plugins for review. Workspace owners install a release in Braino and configure the access its capability requires.
 
+Browse the [public plugin directory](https://marketplace.braino.dev). Choose a plugin and select **Review access** to continue in a Braino workspace. The public directory verifies the signed release catalog and uses the same interface as the workspace marketplace.
+
 Anyone can browse **/plugins/directory** on a Braino Open installation with directory support. Search by name or publisher, filter by category, support or featured collection, and open a listing for its documentation and source. **Review access** opens the workspace installation flow. Workspace owners can manage their installed versions and collection grants there.
 
 ## Install the Notion importer
