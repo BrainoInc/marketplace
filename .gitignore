@@ -1,3 +1,6 @@
 node_modules/
 target/
 dist/
+site-dist/
+.vercel/
+.env*
