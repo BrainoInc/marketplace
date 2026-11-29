@@ -27,6 +27,12 @@ jobs:
           rustup target add wasm32-wasip2 --toolchain 1.100.0
           cargo +1.100.0 build --locked --release --target wasm32-wasip2 --manifest-path plugins/notion/Cargo.toml
       - run: pnpm build
+      - name: Compare plugin versions to the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download catalog -p catalog.json --dir "$RUNNER_TEMP/current-catalog"
+          node scripts/release-identity.mjs "$RUNNER_TEMP/current-catalog/catalog.json" dist/payload.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with: {name: reviewed-catalog, path: dist, retention-days: 1, if-no-files-found: error}
 

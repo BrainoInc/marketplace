@@ -11,6 +11,9 @@ importers:
       '@braino/plugin-runtime':
         specifier: https://github.com/BrainoInc/braino/releases/download/v0.1.64/braino-plugin-runtime-0.1.64.tgz
         version: https://github.com/BrainoInc/braino/releases/download/v0.1.64/braino-plugin-runtime-0.1.64.tgz
+      semver:
+        specifier: 7.8.6
+        version: 7.8.6
       sigstore:
         specifier: 4.1.1
         version: 4.1.1
