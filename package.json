@@ -9,7 +9,8 @@
   },
   "scripts": {
     "test": "node --test scripts/*.test.mjs",
-    "build": "node scripts/catalog.mjs"
+    "build": "node scripts/catalog.mjs",
+    "start:statistics": "node server/statistics.mjs"
   },
   "dependencies": {
     "@braino/plugin-runtime": "https://github.com/BrainoInc/braino/releases/download/v0.1.64/braino-plugin-runtime-0.1.64.tgz",

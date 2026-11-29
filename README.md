@@ -1,6 +1,8 @@
 # Braino plugin marketplace
 
-This repository is the release catalog for Braino Open and Braino Hosted. Developers publish versioned WebAssembly plugins here. Workspace owners install a reviewed release in Braino, configure its credentials, and grant it permission to import into a specific collection.
+This repository is the release catalog for Braino Open and Braino Hosted. Developers submit versioned WebAssembly plugins for review. Workspace owners install a release in Braino and configure the access its capability requires.
+
+Anyone can browse **/plugins/directory** on a Braino Open installation with directory support. Search by name or publisher, filter by category, support or featured collection, and open a listing for its documentation and source. **Review access** opens the workspace installation flow. Workspace owners can manage their installed versions and collection grants there.
 
 ## Install the Notion importer
 
@@ -12,10 +14,45 @@ This repository is the release catalog for Braino Open and Braino Hosted. Develo
 
 ## Publish a plugin
 
-1. Implement the [Braino plugin interface](https://github.com/BrainoInc/braino/blob/main/packages/plugin-runtime/wit/plugin.wit). This first catalog supports the version 1 `source.pull` capability. A call receives a JSON object with a nullable `cursor` and returns `documents` and a nullable `nextCursor`. Each document has a stable `externalId`, `title`, `content`, `url`, and ISO `updatedAt`. Return an error if a page cannot be read, as Braino reconciles the snapshot when the last page arrives.
-2. Tag a release in your source repository and attach its WebAssembly component. Calculate the SHA-256 digest. Include a Braino manifest with a stable ID, a version, the required capability, each outbound network host, and the names of any required secrets. The [Notion manifest](plugins/notion/manifest.json) is a working example.
-3. Open a pull request here. Add the manifest and an entry in [plugins.json](plugins.json) with `publisher`, `description`, `manifest`, `url` (the tagged GitHub release asset), and `digest` (prefixed with `sha256:`). A plugin can link its own issue tracker with the optional HTTPS field `issuesUrl`. Keep the publisher and plugin ID stable and increment the version on subsequent submissions.
-4. Reviewers verify publisher ownership, inspect the requested destinations and credentials, check the tagged source and component, and test an import in a disposable collection. Merging a reviewed submission triggers publication.
+1. Implement a supported [Braino plugin capability](https://github.com/BrainoInc/braino/blob/main/packages/plugin-runtime/wit/plugin.wit). A source accepts a nullable cursor and returns documents with stable IDs plus the next cursor. A chat provider accepts messages and an optional response schema and returns content and a model ID. The [Notion](plugins/notion) and [Gemini](plugins/gemini-chat) plugins include working manifests.
+2. Tag the source in your repository, attach the WASM component to that GitHub release, and calculate its SHA-256 digest. Publish installation and configuration instructions and a public issue tracker.
+3. [Submit the plugin for review](https://github.com/BrainoInc/marketplace/issues/new?template=submit-plugin.yml). Include the manifest, versioned component URL, digest, listing copy, documentation, tracker, a listing image and a repeatable test. The submission issue tracks feedback until the release is accepted or declined.
+4. You or a maintainer can then open a catalog pull request that links the submission. Place the manifest in this repository and add the release to [plugins.json](plugins.json). A typical community entry looks like this (replace the sample digest and URLs).
+
+```json
+{
+  "publisher": "Example Tools",
+  "description": "Import pages from Example Notes.",
+  "manifest": "plugins/example-notes/manifest.json",
+  "url": "https://github.com/example-tools/notes/releases/download/v1.0.0/notes.wasm",
+  "digest": "sha256:<64 hexadecimal characters>",
+  "issuesUrl": "https://github.com/example-tools/notes/issues",
+  "listing": {
+    "support": "community",
+    "categories": ["Office Productivity"],
+    "sourceUrl": "https://github.com/example-tools/notes",
+    "documentationUrl": "https://github.com/example-tools/notes#installation"
+  }
+}
+```
+
+5. Maintainers verify publisher ownership, inspect the tagged code and requested permissions, and exercise the plugin in a test workspace. CI validates the manifest, release asset and digest. A merge on main signs and publishes the reviewed catalog. The plugin then appears for compatible clients. Submit later releases under the same publisher and plugin ID, with a higher version for changed code or permissions.
+
+The directory labels support as official, community or partner. Maintainers can assign the editorial collections `noteworthy` or `popular` in `listing.featured`. These labels have no numeric install or rating threshold. The public directory reads the same reviewed metadata as the workspace marketplace.
+
+## Test Gemini Chat
+
+Gemini Chat is a pilot for clients that support installing chat providers from the catalog. The owner supplies a workspace Gemini API key, chooses a model, tests the connection and then selects the provider for workspace chat. Google receives the messages and context Braino supplies for each request. The plugin requests no collection grants or Google Workspace scopes.
+
+## Workspace ratings and install totals
+
+Each workspace installation contributes one install and can have one owner-managed rating from 1 to 5. Updating the rating replaces its previous score. Plugin upgrades retain the rating. Uninstalling removes the install and the rating. Public listings show the average and the number of workspaces that rated.
+
+A standalone Braino database reports its local totals. To combine totals across deployments that expose the Braino statistics endpoint, run the statistics service in this repository.
+
+1. Set a distinct random `BRAINO_MARKETPLACE_REPORT_TOKEN` on each participating deployment. Its authenticated `/api/v1/marketplace/statistics` endpoint returns a database identifier and aggregate counts for reviewed catalog plugins.
+2. Set `MARKETPLACE_STATISTICS_SOURCES` on the registry to a JSON array of reporter URLs and their credentials, for example `[{"url":"https://open.example/api/v1/marketplace/statistics","token":"<report token>"}]`. Run `npm run start:statistics` behind your HTTPS endpoint. The service listens on 127.0.0.1:8080 by default. Override `HOST` and `PORT` when needed.
+3. Set `BRAINO_MARKETPLACE_STATISTICS_URL` on clients to the public service URL ending in `/v1/plugin-statistics`. Register each authoritative database once. Replicas share a database identifier and contribute once. If a reporter is unreachable, listings show that statistics are unavailable. A new catalog entry gets global totals once every source recognizes it.
 
 ## Validate a submission locally
 
@@ -25,6 +62,9 @@ Use Node 22, pnpm 10.33.2, and Rust 1.100.0.
 corepack pnpm install --frozen-lockfile
 rustup target add wasm32-wasip2 --toolchain 1.100.0
 cargo +1.100.0 build --locked --release --target wasm32-wasip2 --manifest-path plugins/notion/Cargo.toml
+cargo +1.100.0 build --locked --release --target wasm32-wasip2 --manifest-path plugins/gemini-chat/Cargo.toml
+corepack pnpm dlx @bytecodealliance/jco@1.42.0 transpile plugins/gemini-chat/target/wasm32-wasip2/release/braino_gemini_chat.wasm --instantiation async --name gemini --out-dir plugins/gemini-chat/target/conformance
+node --test plugins/gemini-chat/contract.test.mjs
 corepack pnpm test
 corepack pnpm build
 ```

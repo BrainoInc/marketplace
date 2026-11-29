@@ -1,0 +1,38 @@
+name: Submit a plugin
+description: Submit a third-party plugin or a new release for marketplace review.
+title: "[Plugin submission] "
+body:
+  - type: input
+    id: publisher
+    attributes:
+      label: Plugin and publisher
+      description: Include the plugin ID and your role in maintaining its source repository.
+    validations: {required: true}
+  - type: input
+    id: project
+    attributes: {label: Source repository, placeholder: "https://github.com/your-org/your-plugin"}
+    validations: {required: true}
+  - type: textarea
+    id: release
+    attributes:
+      label: Tagged release, manifest and SHA-256
+      description: Link to the versioned WASM release asset and manifest. Include the digest of the asset.
+    validations: {required: true}
+  - type: textarea
+    id: description
+    attributes: {label: Directory listing, description: "Describe what the plugin does and suggest search categories. Link a logo or screenshot for the listing."}
+    validations: {required: true}
+  - type: input
+    id: docs
+    attributes: {label: Installation and configuration guide}
+    validations: {required: true}
+  - type: input
+    id: issues
+    attributes: {label: Public issue tracker}
+    validations: {required: true}
+  - type: textarea
+    id: review
+    attributes:
+      label: Permissions and test instructions
+      description: List requested capabilities, network hosts and credential names. Describe how to verify the plugin with test data. Keep credentials out of this public issue.
+    validations: {required: true}

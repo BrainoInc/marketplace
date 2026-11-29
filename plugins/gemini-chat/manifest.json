@@ -1,0 +1,38 @@
+{
+  "protocolVersion": 2,
+  "id": "braino.gemini-chat",
+  "name": "Gemini Chat",
+  "version": "0.1.0",
+  "capabilities": {
+    "chat.complete": 1
+  },
+  "permissions": {
+    "network": [
+      "generativelanguage.googleapis.com"
+    ]
+  },
+  "configurationSchema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string",
+        "title": "Gemini model",
+        "default": "gemini-flash-latest"
+      }
+    },
+    "additionalProperties": false
+  },
+  "secretSchema": {
+    "type": "object",
+    "properties": {
+      "api_key": {
+        "type": "string",
+        "title": "Gemini API key"
+      }
+    },
+    "required": [
+      "api_key"
+    ],
+    "additionalProperties": false
+  }
+}

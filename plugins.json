@@ -4,6 +4,34 @@
     "description": "Import the Notion pages shared with your integration and keep their records up to date.",
     "manifest": "plugins/notion/manifest.json",
     "component": "plugins/notion/target/wasm32-wasip2/release/braino_notion.wasm",
-    "issuesUrl": "https://github.com/BrainoInc/marketplace/issues"
+    "issuesUrl": "https://github.com/BrainoInc/marketplace/issues",
+    "listing": {
+      "support": "official",
+      "categories": [
+        "File Sharing and Collaboration",
+        "Office Productivity"
+      ],
+      "featured": [],
+      "sourceUrl": "https://github.com/BrainoInc/marketplace",
+      "documentationUrl": "https://github.com/BrainoInc/marketplace#install-the-notion-importer"
+    }
+  },
+  {
+    "publisher": "Braino",
+    "description": "Use Google Gemini to answer chats in your Braino workspace.",
+    "manifest": "plugins/gemini-chat/manifest.json",
+    "component": "plugins/gemini-chat/target/wasm32-wasip2/release/braino_gemini_chat.wasm",
+    "issuesUrl": "https://github.com/BrainoInc/marketplace/issues",
+    "listing": {
+      "support": "official",
+      "categories": [
+        "AI and LLM"
+      ],
+      "featured": [
+        "noteworthy"
+      ],
+      "sourceUrl": "https://github.com/BrainoInc/marketplace",
+      "documentationUrl": "https://github.com/BrainoInc/marketplace#test-gemini-chat"
+    }
   }
 ]

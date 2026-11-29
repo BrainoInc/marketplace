@@ -4,6 +4,8 @@ import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parsePluginManifest } from "@braino/plugin-runtime";
 
+import { listingMetadata } from "./listing.mjs";
+
 const maxComponentBytes = 16 * 1024 * 1024;
 export function verifyComponent(bytes, expected) {
   if (
@@ -33,10 +35,10 @@ export function releaseAssetUrl(value) {
   return url.href;
 }
 
-async function externalComponent(entry) {
+async function externalComponent(entry, fetcher) {
   if (!/^sha256:[a-f0-9]{64}$/.test(entry.digest))
     throw new Error("Expected a pinned SHA-256 digest.");
-  const response = await fetch(releaseAssetUrl(entry.url), {
+  const response = await fetcher(releaseAssetUrl(entry.url), {
     signal: AbortSignal.timeout(30000),
   });
   if (!response.ok || !response.body)
@@ -52,13 +54,14 @@ async function externalComponent(entry) {
   return Buffer.concat(parts);
 }
 
-async function buildCatalog() {
-  const entries = JSON.parse(await readFile("plugins.json", "utf8"));
+export async function buildCatalog({ root = process.cwd(), fetcher = fetch } = {}) {
+  const entries = JSON.parse(await readFile(join(root, "plugins.json"), "utf8"));
   const releases = [];
-  await mkdir("dist", { recursive: true });
+  const output = join(root, "dist");
+  await mkdir(output, { recursive: true });
   for (const entry of entries) {
     const manifest = parsePluginManifest(
-      JSON.parse(await readFile(entry.manifest, "utf8")),
+      JSON.parse(await readFile(resolve(root, entry.manifest), "utf8")),
     );
     if (releases.some((r) => r.manifest.id === manifest.id))
       throw new Error("Plugin identifiers must be unique.");
@@ -66,22 +69,24 @@ async function buildCatalog() {
       throw new Error("Publisher and description are required.");
     if (Boolean(entry.url) === Boolean(entry.component))
       throw new Error("Choose a tagged release or a locally built component.");
+    const listing = listingMetadata(entry, manifest);
     const bytes = entry.url
-      ? await externalComponent(entry)
-      : await readFile(entry.component);
+      ? await externalComponent(entry, fetcher)
+      : await readFile(resolve(root, entry.component));
     if (entry.issuesUrl && new URL(entry.issuesUrl).protocol !== "https:")
       throw new Error("The issue tracker must use HTTPS.");
     const digest = verifyComponent(bytes, entry.digest);
-    await writeFile(join("dist", digest.slice(7) + ".wasm"), bytes);
+    await writeFile(join(output, digest.slice(7) + ".wasm"), bytes);
     releases.push({
       publisher: entry.publisher,
       description: entry.description,
       ...(entry.issuesUrl ? { issuesUrl: entry.issuesUrl } : {}),
       manifest,
+      listing,
       digest,
     });
   }
-  await writeFile("dist/payload.json", JSON.stringify(releases));
+  await writeFile(join(output, "payload.json"), JSON.stringify(releases));
   console.log("Validated %d plugin release(s).", releases.length);
 }
 if (

@@ -22,10 +22,15 @@ jobs:
         with: {node-version: 22, cache: pnpm}
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
-      - name: Build the Notion importer from reviewed source
+      - name: Build first-party plugins from reviewed source
         run: |
           rustup target add wasm32-wasip2 --toolchain 1.100.0
           cargo +1.100.0 build --locked --release --target wasm32-wasip2 --manifest-path plugins/notion/Cargo.toml
+          cargo +1.100.0 build --locked --release --target wasm32-wasip2 --manifest-path plugins/gemini-chat/Cargo.toml
+      - name: Exercise the Gemini component with a simulated provider
+        run: |
+          pnpm dlx @bytecodealliance/jco@1.42.0 transpile plugins/gemini-chat/target/wasm32-wasip2/release/braino_gemini_chat.wasm --instantiation async --name gemini --out-dir plugins/gemini-chat/target/conformance
+          node --test plugins/gemini-chat/contract.test.mjs
       - run: pnpm build
       - name: Compare plugin versions to the published release
         env:
