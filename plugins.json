@@ -62,6 +62,7 @@
       ],
       "sourceUrl": "https://github.com/BrainoInc/marketplace",
       "documentationUrl": "https://github.com/BrainoInc/marketplace/tree/main/plugins/linear#readme",
+      "iconUrl": "https://braino-marketplace.vercel.app/icons/linear.svg",
       "about": "Linear issues brings each issue into a Braino collection as one record: its status, team, project, assignee, priority and labels, then the description and up to 25 comments with their authors. It follows each issue by its Linear ID, so an issue that changed updates its record on the next sync.\n\nThe plugin talks only to api.linear.app, with the API key you save in its settings, and writes only into collections you allow. It reads every issue that key can see, or one team's issues when you name a team. Archived issues are not imported.",
       "setup": [
         "In Linear, open Settings, then Security and access, and create a personal API key.",
@@ -87,6 +88,7 @@
       ],
       "sourceUrl": "https://github.com/BrainoInc/marketplace",
       "documentationUrl": "https://github.com/BrainoInc/marketplace/tree/main/plugins/github-source#readme",
+      "iconUrl": "https://braino-marketplace.vercel.app/icons/github-source.svg",
       "about": "GitHub issues and discussions brings one repository into a Braino collection. Each issue becomes a record with its status, author, assignees, labels, description and first 20 comments. Each discussion becomes a record with its category, author, accepted answer and first 20 comments. If you name a folder of decision records, every markdown file directly inside it on the default branch is imported too. Pull requests are not imported.\n\nThe plugin talks only to api.github.com, with the personal access token you save in its settings, and only reads. It works with repositories on github.com, one repository per installation.",
       "setup": [
         "In GitHub, create a personal access token that can read the repository. A fine-grained token needs read access to Issues, Discussions and Contents; a classic token needs the repo scope, or public_repo for a public repository.",
@@ -113,6 +115,7 @@
       ],
       "sourceUrl": "https://github.com/BrainoInc/marketplace",
       "documentationUrl": "https://github.com/BrainoInc/marketplace/tree/main/plugins/confluence#readme",
+      "iconUrl": "https://braino-marketplace.vercel.app/icons/confluence.svg",
       "about": "Confluence pages brings the current pages of a Confluence Cloud site into a Braino collection as reference records, with each page's text, title, link, space and last-modified date. It can import every space the account can see or a single space, and it follows each page by its Confluence ID, so a page that changed updates its record on the next sync. Blog posts, comments, attachments and archived pages are not imported.\n\nThe plugin talks only to your own site at atlassian.net, signing in with the Atlassian account email and API token you save in its settings, and it sees exactly what that account can view. It needs a Confluence Cloud site on an atlassian.net address and an API token without scopes; Data Center and custom domains are not supported.",
       "setup": [
         "Create an API token without scopes in your Atlassian account's security settings, using an account that can view the pages you want to import.",
@@ -138,6 +141,7 @@
       ],
       "sourceUrl": "https://github.com/BrainoInc/marketplace",
       "documentationUrl": "https://github.com/BrainoInc/marketplace/tree/main/plugins/jira#readme",
+      "iconUrl": "https://braino-marketplace.vercel.app/icons/jira.svg",
       "about": "Jira issues brings the issues from your Jira Cloud site into a Braino collection. Each record carries the issue's key and summary, status, type, project, assignee, reporter, priority and labels, then the description and up to 20 comments with their authors. You can import everything the account can see, or a single project.\n\nThe plugin reads from your own site at atlassian.net and never writes to Jira. It needs your site name, the email of an Atlassian account and an API token for that account. Attachments, images, custom fields and issue history are not imported, and Jira Data Center is not supported.",
       "setup": [
         "Sign in to Atlassian as the account whose issues you want to import and create an API token without scopes at id.atlassian.com/manage-profile/security/api-tokens.",
@@ -163,6 +167,7 @@
       ],
       "sourceUrl": "https://github.com/BrainoInc/marketplace",
       "documentationUrl": "https://github.com/BrainoInc/marketplace/tree/main/plugins/fireflies#readme",
+      "iconUrl": "https://braino-marketplace.vercel.app/icons/fireflies.svg",
       "about": "Fireflies meeting notes brings each meeting Fireflies.ai recorded into a Braino collection as one record: the date, duration, organizer and participants, then the overview, notes, action items and keywords Fireflies wrote, then the transcript with each speaker's turn as a paragraph. It follows each meeting by its Fireflies ID and links back to the transcript. Meetings still in progress are left for a later sync.\n\nThe plugin talks only to api.fireflies.ai, with the API key you save in its settings, and writes only into collections you allow. It reads every meeting that key can see and reads them again on each sync, so a large library is bounded by the API rate limits of your Fireflies plan.",
       "setup": [
         "In Fireflies, open Integrations, choose Fireflies API and copy your API key.",
@@ -187,6 +192,7 @@
       ],
       "sourceUrl": "https://github.com/BrainoInc/marketplace",
       "documentationUrl": "https://github.com/BrainoInc/marketplace/tree/main/plugins/openai-compatible-chat#readme",
+      "iconUrl": "https://braino-marketplace.vercel.app/icons/openai-compatible-chat.svg",
       "about": "OpenAI-compatible Chat lets Braino answer with a model hosted by one of eight services that speak the OpenAI chat completions format: Groq, Mistral, Together, OpenRouter, Fireworks, DeepSeek, Cerebras and xAI. You choose the provider and the model, and supply your own API key from that provider. Your messages and the context Braino includes go only to the provider you chose.\n\nThe list of providers is fixed, because a plugin can only reach the services it declares. Azure OpenAI and self-hosted endpoints are not supported. When Braino needs a structured answer, the plugin asks the model for JSON and describes the expected shape in the prompt, so how closely the answer follows that shape depends on the model you pick.",
       "setup": [
         "Create an API key in your account with one of the supported providers.",

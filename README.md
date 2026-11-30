@@ -34,6 +34,7 @@ Anyone can browse **/plugins/directory** on a Braino Open installation with dire
     "categories": ["Office Productivity"],
     "sourceUrl": "https://github.com/example-tools/notes",
     "documentationUrl": "https://github.com/example-tools/notes#installation",
+    "iconUrl": "https://raw.githubusercontent.com/example-tools/notes/v1.0.0/logo.png",
     "about": "What the plugin does, in plain text. A blank line starts a new paragraph.",
     "setup": ["Create an Example Notes token.", "Choose a collection and allow the sync."],
     "screenshots": [
@@ -43,7 +44,7 @@ Anyone can browse **/plugins/directory** on a Braino Open installation with dire
 }
 ```
 
-   `about`, `setup` and `screenshots` are optional and fill the plugin's own page: up to 4,000 characters of plain text, up to twelve steps, and up to six HTTPS images that each carry a description.
+   `about`, `setup` and `screenshots` are optional and fill the plugin's own page: up to 4,000 characters of plain text, up to twelve steps, and up to six HTTPS images that each carry a description. `iconUrl` is optional too: a square HTTPS image for the plugin's tile, which otherwise shows the first letter of its name. The icons of the plugins kept in this repository are in `web/icons`, and the public directory serves them at `/icons`.
 
 5. Maintainers verify publisher ownership, inspect the tagged code and requested permissions, and exercise the plugin in a test workspace. CI validates the manifest, release asset and digest. A merge on main signs and publishes the reviewed catalog. The plugin then appears for compatible clients. Submit later releases under the same publisher and plugin ID, with a higher version for changed code or permissions.
 
