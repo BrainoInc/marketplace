@@ -1,3 +1,5 @@
+/* Braino is set in Merriweather; without the face, Georgia stands in and draws every semibold as bold. */
+@import url("https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300..900;1,300..900&display=swap");
 @import "tailwindcss";
 @import "@braino/ui/styles.css";
 @source "../../ui/dist";

@@ -13,7 +13,13 @@
       ],
       "featured": [],
       "sourceUrl": "https://github.com/BrainoInc/marketplace",
-      "documentationUrl": "https://github.com/BrainoInc/marketplace#install-the-notion-importer"
+      "documentationUrl": "https://github.com/BrainoInc/marketplace#install-the-notion-importer",
+      "about": "Notion importer brings the Notion pages you share with an integration into a Braino collection as reference records. It follows each page by its Notion ID, so a page that changed updates its record on the next sync.\n\nThe plugin talks only to api.notion.com, with the integration token you save in its settings, and writes only into collections you allow. Revoking a collection stops future imports and keeps the records already there.",
+      "setup": [
+        "Create a Notion integration with read-content access and share the pages you want to import with it.",
+        "Install the plugin in your workspace and save the integration token in its settings.",
+        "Choose a collection and select Allow and start sync. Pages become reference records in that collection."
+      ]
     }
   },
   {
@@ -31,7 +37,13 @@
         "noteworthy"
       ],
       "sourceUrl": "https://github.com/BrainoInc/marketplace",
-      "documentationUrl": "https://github.com/BrainoInc/marketplace#test-gemini-chat"
+      "documentationUrl": "https://github.com/BrainoInc/marketplace#test-gemini-chat",
+      "about": "Gemini Chat lets Google Gemini answer chats in your workspace. It is a pilot for workspaces that install their chat provider from this catalog.\n\nGoogle receives the messages and the context Braino supplies with each request. The plugin asks for no collection access and no Google Workspace scopes.",
+      "setup": [
+        "Install the plugin in your workspace and save a Gemini API key in its settings.",
+        "Choose a Gemini model and select Test connection.",
+        "Select Make active to use Gemini for workspace chat."
+      ]
     }
   }
 ]
