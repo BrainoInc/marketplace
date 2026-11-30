@@ -1,0 +1,23 @@
+{
+  "protocolVersion": 2,
+  "id": "braino.linear",
+  "version": "1.0.0",
+  "name": "Linear issues",
+  "capabilities": { "source.pull": 1 },
+  "permissions": { "network": ["api.linear.app"] },
+  "configurationSchema": {
+    "type": "object",
+    "properties": {
+      "team": { "type": "string", "title": "Team key, to import one team only" }
+    },
+    "additionalProperties": false
+  },
+  "secretSchema": {
+    "type": "object",
+    "properties": {
+      "api_key": { "type": "string", "title": "Linear API key" }
+    },
+    "required": ["api_key"],
+    "additionalProperties": false
+  }
+}

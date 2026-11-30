@@ -1,0 +1,40 @@
+{
+  "protocolVersion": 2,
+  "id": "braino.openai-compatible-chat",
+  "version": "1.0.0",
+  "name": "OpenAI-compatible Chat",
+  "capabilities": { "chat.complete": 1 },
+  "permissions": {
+    "network": [
+      "api.groq.com",
+      "api.mistral.ai",
+      "api.together.ai",
+      "openrouter.ai",
+      "api.fireworks.ai",
+      "api.deepseek.com",
+      "api.cerebras.ai",
+      "api.x.ai"
+    ]
+  },
+  "configurationSchema": {
+    "type": "object",
+    "properties": {
+      "provider": {
+        "type": "string",
+        "title": "Provider: groq, mistral, together, openrouter, fireworks, deepseek, cerebras or xai",
+        "examples": ["groq", "mistral", "together", "openrouter", "fireworks", "deepseek", "cerebras", "xai"]
+      },
+      "model": { "type": "string", "title": "Model name, as the provider spells it" }
+    },
+    "required": ["provider", "model"],
+    "additionalProperties": false
+  },
+  "secretSchema": {
+    "type": "object",
+    "properties": {
+      "api_key": { "type": "string", "title": "API key from the chosen provider" }
+    },
+    "required": ["api_key"],
+    "additionalProperties": false
+  }
+}
