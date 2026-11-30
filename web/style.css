@@ -4,3 +4,5 @@
 @import "@braino/ui/styles.css";
 @source "../../ui/dist";
 @source "./main.jsx";
+@source "../app/components/theme-menu.tsx";
+@source "../app/components/language-menu.tsx";

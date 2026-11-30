@@ -1,12 +1,28 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { BrainoMark, PageMain, PluginMarketplace } from "@braino/ui";
-import { useT } from "@braino/shared/i18n/react";
+import {
+  AppHeader,
+  BrainoMark,
+  PageMain,
+  PluginMarketplace,
+} from "@braino/ui";
+import {
+  LOCALE_PARAM,
+  localeCookie,
+  localeDirection,
+  localeFor,
+} from "@braino/shared/i18n";
+import { I18nProvider, useT } from "@braino/shared/i18n/react";
+import { LanguageMenu } from "../app/components/language-menu";
+import { ThemeMenu } from "../app/components/theme-menu";
 import { marketplaceLabels } from "../app/lib/marketplace-labels";
 import {
   builtInPluginListings,
   withBuiltInPlugins,
 } from "../app/lib/built-in-plugins";
+import { themeFromCookies } from "../app/lib/theme";
+import { catalogs } from "../app/locales/catalog";
+import { pageCatalogs } from "./locales/catalog";
 import "./style.css";
 
 const repository = "https://github.com/BrainoInc/marketplace";
@@ -14,11 +30,30 @@ const query = new URLSearchParams(location.search);
 const plugin = query.get("plugin") ?? "";
 const view = query.get("view") === "publish" ? "publish" : "discover";
 const picker = location.pathname === "/plugins/marketplace";
-const promises = ["Reviewed source", "Signed releases", "Declared access"];
+// The reader's theme and language, saved in this browser the way a workspace
+// saves them.
+const theme = themeFromCookies(document.cookie);
+const locale = localeFor({
+  url: location.href,
+  cookies: document.cookie,
+  languages: navigator.languages.join(),
+});
+if (query.has(LOCALE_PARAM)) document.cookie = localeCookie(locale);
+document.documentElement.dataset.theme = theme;
+document.documentElement.lang = locale;
+document.documentElement.dir = localeDirection(locale);
 
 const primaryButton =
   "neu-button inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground";
 const workspaceKey = "braino.marketplace.workspace";
+
+function Arrow({ back = false }) {
+  return (
+    <span aria-hidden="true" className="inline-block rtl:-scale-x-100">
+      {back ? "←" : "→"}
+    </span>
+  );
+}
 
 // A workspace is an HTTPS Braino instance, or one hosted workspace on it.
 function workspace(address) {
@@ -70,26 +105,29 @@ function rememberedWorkspace() {
 }
 
 function InstallAction({ listed }) {
+  const t = useT();
   const remembered = rememberedWorkspace();
   const picker =
     "/plugins/marketplace?" + new URLSearchParams({ plugin: listed.id });
   if (!remembered)
     return (
       <a className={primaryButton} href={picker}>
-        {listed.builtIn ? "Open in workspace" : "Review access"}
-        <span aria-hidden="true">→</span>
+        {listed.builtIn ? t("Open in workspace") : t("Review access")}
+        <Arrow />
       </a>
     );
   return (
     <div className="flex min-w-0 flex-col items-start gap-2 sm:items-end">
       <a className={primaryButton} href={remembered.open(listed)}>
         <span className="min-w-0 break-all">
-          {listed.builtIn ? "Open in" : "Install in"} {remembered.name}
+          {listed.builtIn
+            ? t("Open in {workspace}", { workspace: remembered.name })
+            : t("Install in {workspace}", { workspace: remembered.name })}
         </span>
-        <span aria-hidden="true">→</span>
+        <Arrow />
       </a>
       <a href={picker} className="font-mono text-xs">
-        Use another workspace
+        {t("Use another workspace")}
       </a>
     </div>
   );
@@ -107,7 +145,9 @@ function WorkspacePicker() {
     const chosen = workspace(url);
     if (!chosen)
       return setError(
-        "Enter an HTTPS instance URL or a hosted workspace URL ending in /workspaces/your-workspace.",
+        t(
+          "Enter an HTTPS instance URL or a hosted workspace URL ending in /workspaces/your-workspace.",
+        ),
       );
     try {
       localStorage.setItem(workspaceKey, chosen.address);
@@ -122,8 +162,8 @@ function WorkspacePicker() {
         href={"/?" + new URLSearchParams({ view: "discover", plugin })}
         className="inline-flex items-center gap-1.5 font-mono text-xs"
       >
-        <span aria-hidden="true">←</span>
-        Back to the plugin
+        <Arrow back />
+        {t("Back to the plugin")}
       </a>
       <form
         onSubmit={openWorkspace}
@@ -131,17 +171,23 @@ function WorkspacePicker() {
       >
         <div className="space-y-2">
           <h1 className="text-2xl font-semibold tracking-tight">
-            {listed.builtIn ? "Open your workspace" : "Review workspace access"}
+            {listed.builtIn
+              ? t("Open your workspace")
+              : t("Review workspace access")}
           </h1>
           <p className="text-sm text-muted-foreground">
             {listed.builtIn
-              ? "This plugin ships with Braino. Open your workspace to set it up."
-              : "Open your workspace to review permissions and install the plugin."}{" "}
-            This browser remembers the workspace for next time.
+              ? t(
+                  "This plugin ships with Braino. Open your workspace to set it up.",
+                )
+              : t(
+                  "Open your workspace to review permissions and install the plugin.",
+                )}{" "}
+            {t("This browser remembers the workspace for next time.")}
           </p>
         </div>
         <label className="grid gap-1.5 text-xs font-semibold">
-          Workspace URL
+          {t("Workspace URL")}
           <input
             className="rounded-md px-3 py-2 font-mono text-sm font-normal placeholder:text-muted-foreground"
             type="url"
@@ -157,7 +203,7 @@ function WorkspacePicker() {
           </p>
         )}
         <button className={primaryButton + " justify-self-start"}>
-          Open workspace <span aria-hidden="true">→</span>
+          {t("Open workspace")} <Arrow />
         </button>
       </form>
     </div>
@@ -165,20 +211,26 @@ function WorkspacePicker() {
 }
 
 function Hero() {
+  const t = useT();
+  const promises = [
+    t("Reviewed source"),
+    t("Signed releases"),
+    t("Declared access"),
+  ];
   return (
     <section className="border-b border-border">
       <div className="mx-auto flex max-w-6xl items-center gap-10 px-6 py-9 sm:py-12 lg:py-16">
         <div className="max-w-2xl space-y-5">
           <p className="font-mono text-xs uppercase tracking-widest text-primary">
-            Plugin marketplace
+            {t("Plugin marketplace")}
           </p>
           <h1 className="text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-5xl sm:leading-[1.1]">
-            Connect Braino to the tools your team already uses.
+            {t("Connect Braino to the tools your team already uses.")}
           </h1>
           <p className="text-pretty text-base text-muted-foreground sm:text-lg">
-            Maintainers review every plugin, sign each release and limit it to
-            the access it declares. Browse here, then install from your
-            workspace.
+            {t(
+              "Maintainers review every plugin, sign each release and limit it to the access it declares. Browse here, then install from your workspace.",
+            )}
           </p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-muted-foreground">
             {promises.map((promise) => (
@@ -204,12 +256,13 @@ function Hero() {
 }
 
 function Loading() {
+  const t = useT();
   return (
     <div
       role="status"
       className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4"
     >
-      <span className="sr-only">Loading plugins…</span>
+      <span className="sr-only">{t("Loading plugins…")}</span>
       {[0, 1, 2].map((card) => (
         <div
           key={card}
@@ -271,30 +324,43 @@ function Directory() {
   const landing = !picker && !plugin && view === "discover";
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-border">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-6 py-3">
+      <AppHeader
+        home={
           <a
             href="/"
-            aria-label="Braino plugin marketplace"
-            className="flex items-center gap-3"
+            aria-label={t("Braino plugin marketplace")}
+            className="inline-flex items-center hover:opacity-80"
           >
             <BrainoMark height={28} />
-            <span className="hidden border-s border-border ps-3 font-mono text-xs text-muted-foreground sm:block">
-              Plugin marketplace
-            </span>
           </a>
-          <nav
-            aria-label="Braino"
-            className="ms-auto flex items-center gap-5 font-mono text-xs"
-          >
-            <a href="https://braino.dev">braino.dev</a>
+        }
+        badges={
+          <span className="hidden truncate text-xs text-muted-foreground sm:block">
+            {t("Plugin marketplace")}
+          </span>
+        }
+        signedOutAction={
+          <nav aria-label="Braino" className="flex items-center gap-4">
+            <a href="https://braino.dev" className="hidden sm:block">
+              braino.dev
+            </a>
             <a href={repository}>GitHub</a>
           </nav>
-        </div>
-      </header>
+        }
+        utilities={
+          <>
+            <ThemeMenu theme={theme} />
+            <LanguageMenu location={location} />
+          </>
+        }
+        menuLabel={t("Open navigation menu")}
+        navigationLabel={t("Navigation")}
+      />
       {landing && <Hero />}
       <PageMain className="flex-1 space-y-6 py-8">
-        {!landing && !picker && <h1 className="sr-only">Plugin marketplace</h1>}
+        {!landing && !picker && (
+          <h1 className="sr-only">{t("Plugin marketplace")}</h1>
+        )}
         {picker ? (
           <WorkspacePicker />
         ) : data ? (
@@ -306,7 +372,7 @@ function Directory() {
             initialPlugin={plugin || undefined}
             labels={{
               ...marketplaceLabels(t),
-              unavailable: "The release catalog is unavailable.",
+              unavailable: t("The release catalog is unavailable."),
             }}
           />
         ) : (
@@ -315,18 +381,34 @@ function Directory() {
       </PageMain>
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-6 font-mono text-xs text-muted-foreground">
-          <p>Every release in this directory is reviewed and signed.</p>
+          <p>{t("Every release in this directory is reviewed and signed.")}</p>
           <nav
-            aria-label="Resources"
+            aria-label={t("Resources")}
             className="flex flex-wrap gap-x-5 gap-y-2 sm:ms-auto"
           >
-            <a href={repository + "#publish-a-plugin"}>Publishing guide</a>
-            <a href={repository + "/releases/tag/catalog"}>Signed catalog</a>
-            <a href={repository + "/issues"}>Report an issue</a>
+            <a href={repository + "#publish-a-plugin"}>
+              {t("Publishing guide")}
+            </a>
+            <a href={repository + "/releases/tag/catalog"}>
+              {t("Signed catalog")}
+            </a>
+            <a href={repository + "/issues"}>{t("Report an issue")}</a>
           </nav>
         </div>
       </footer>
     </div>
   );
 }
-createRoot(document.getElementById("root")).render(<Directory />);
+
+Promise.all([catalogs.load(locale), pageCatalogs.load(locale)]).then(
+  ([braino, page]) => {
+    const catalog = { ...braino, ...page };
+    document.title =
+      (catalog["Plugin marketplace"] || "Plugin marketplace") + " · Braino";
+    createRoot(document.getElementById("root")).render(
+      <I18nProvider locale={locale} catalog={catalog}>
+        <Directory />
+      </I18nProvider>,
+    );
+  },
+);
