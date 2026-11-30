@@ -52,6 +52,8 @@ try {
   );
   for (const asset of ["fonts", "favicon.svg", "wordmark.svg"])
     await cp(join(web, "public", asset), join(out, asset), { recursive: true });
+  // The icons plugins.json links for the plugins kept in this repository.
+  await cp(join(root, "web/icons"), join(out, "icons"), { recursive: true });
 } finally {
   await rm(staging, { recursive: true, force: true });
   await rm(scratch, { recursive: true, force: true });
