@@ -50,6 +50,27 @@ test("a third-party tagged release is verified and included with its reviewed di
   const [published] = JSON.parse(await readFile(join(root, "dist/payload.json")));
   assert.deepEqual(published.listing, { ...entry.listing, featured: [] });
   assert.deepEqual(await readFile(join(root, "dist", hash + ".wasm")), bytes);
+  const page = {
+    about: "Imports notes.\n\nKeeps them current.",
+    setup: ["Create a token.", "Choose a collection."],
+    screenshots: [{ url: source + "/raw/main/sync.png", alt: "A finished sync" }],
+  };
+  await build({ ...entry, listing: { ...entry.listing, ...page } });
+  const [described] = JSON.parse(await readFile(join(root, "dist/payload.json")));
+  assert.deepEqual(described.listing, { ...entry.listing, featured: [], ...page });
+  const withPage = (content) =>
+    build({ ...entry, listing: { ...entry.listing, ...content } });
+  await assert.rejects(withPage({ about: " " }), /about text/);
+  await assert.rejects(withPage({ setup: [] }), /Setup requires/);
+  await assert.rejects(withPage({ setup: ["Do this.", 7] }), /setup step/);
+  await assert.rejects(
+    withPage({ screenshots: [{ url: "http://example.org/a.png", alt: "Plain HTTP" }] }),
+    /screenshot requires a public HTTPS URL/,
+  );
+  await assert.rejects(
+    withPage({ screenshots: [{ url: source + "/raw/main/sync.png" }] }),
+    /screenshot description/,
+  );
   await assert.rejects(build({ ...entry, issuesUrl: undefined }), /issue tracker/);
   await assert.rejects(build({ ...entry, digest: "sha256:" + "0".repeat(64) }), /digest/);
   await assert.rejects(

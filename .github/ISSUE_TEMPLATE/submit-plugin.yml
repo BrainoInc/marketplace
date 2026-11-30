@@ -18,13 +18,43 @@ body:
       label: Tagged release, manifest and SHA-256
       description: Link to the versioned WASM release asset and manifest. Include the digest of the asset.
     validations: {required: true}
-  - type: textarea
+  - type: input
     id: description
-    attributes: {label: Directory listing, description: "Describe what the plugin does and suggest search categories. Link a logo or screenshot for the listing."}
+    attributes:
+      label: Short description
+      description: One sentence for the plugin's card in the directory.
+    validations: {required: true}
+  - type: textarea
+    id: about
+    attributes:
+      label: About
+      description: What the plugin does, what it sends where, and what it leaves behind when removed. Plain text, up to 4,000 characters. A blank line starts a new paragraph.
+    validations: {required: true}
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup steps
+      description: One step per line, up to twelve, from creating credentials to the first successful run.
     validations: {required: true}
   - type: input
+    id: categories
+    attributes:
+      label: Categories
+      description: The directory categories people would look under, for example "Office Productivity".
+    validations: {required: true}
+  - type: input
+    id: logo
+    attributes: {label: Logo, placeholder: "https://raw.githubusercontent.com/your-org/your-plugin/v1.0.0/logo.png"}
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Up to six HTTPS image links, one per line, each followed by a description of what it shows.
+  - type: input
     id: docs
-    attributes: {label: Installation and configuration guide}
+    attributes:
+      label: Full documentation
+      description: A link to the complete installation and configuration guide. The plugin's page shows the About text and setup steps above; this link is for everything else.
     validations: {required: true}
   - type: input
     id: issues

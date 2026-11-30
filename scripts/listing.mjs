@@ -9,6 +9,45 @@ function link(value, field) {
   return url.href;
 }
 
+function text(value, field, maximum) {
+  if (typeof value !== "string" || !value.trim() || value.length > maximum)
+    throw new Error(field + " requires up to " + maximum + " characters of text.");
+  return value.trim();
+}
+
+function list(value, field, maximum) {
+  if (!Array.isArray(value) || !value.length || value.length > maximum)
+    throw new Error(field + " requires one to " + maximum + " entries.");
+  return value;
+}
+
+// What a plugin's own page says beyond its one-line description: plain text
+// only, so nothing a publisher writes can carry markup into a workspace.
+function pageContent(listing) {
+  return {
+    ...(listing.about === undefined
+      ? {}
+      : { about: text(listing.about, "The about text", 4000) }),
+    ...(listing.setup === undefined
+      ? {}
+      : {
+          setup: list(listing.setup, "Setup", 12).map((step) =>
+            text(step, "A setup step", 500),
+          ),
+        }),
+    ...(listing.screenshots === undefined
+      ? {}
+      : {
+          screenshots: list(listing.screenshots, "Screenshots", 6).map(
+            (shot) => ({
+              url: link(shot?.url, "A screenshot"),
+              alt: text(shot?.alt, "A screenshot description", 200),
+            }),
+          ),
+        }),
+  };
+}
+
 export function listingMetadata(entry, manifest) {
   const listing = entry.listing;
   if (!listing || !supportTypes.has(listing.support))
@@ -54,5 +93,6 @@ export function listingMetadata(entry, manifest) {
     sourceUrl,
     documentationUrl: link(listing.documentationUrl, "Documentation"),
     ...(listing.iconUrl ? { iconUrl: link(listing.iconUrl, "Listing image") } : {}),
+    ...pageContent(listing),
   };
 }
