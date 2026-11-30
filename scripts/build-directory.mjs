@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 // Use Braino's actual marketplace components, translations, logos, and theme.
-const revision = "d5a051529fe3428f288083e22b994dab8616d040";
+const revision = "91a18a2646d132f78fb4faf80d0530fe9e04c212";
 const scratch = await mkdtemp(join(tmpdir(), "braino-directory-"));
 const core = process.env.BRAINO_DIRECTORY_CORE
   ? resolve(process.env.BRAINO_DIRECTORY_CORE)
@@ -50,7 +50,7 @@ try {
     ],
     { cwd: staging, stdio: "inherit" },
   );
-  for (const asset of ["fonts", "favicon.svg", "wordmark.svg"])
+  for (const asset of ["fonts", "flags", "favicon.svg", "wordmark.svg"])
     await cp(join(web, "public", asset), join(out, asset), { recursive: true });
   // The icons plugins.json links for the plugins kept in this repository.
   await cp(join(root, "web/icons"), join(out, "icons"), { recursive: true });
