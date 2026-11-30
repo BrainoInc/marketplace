@@ -1,0 +1,26 @@
+{
+  "protocolVersion": 2,
+  "id": "braino.confluence",
+  "version": "1.0.0",
+  "name": "Confluence pages",
+  "capabilities": { "source.pull": 1 },
+  "permissions": { "network": ["*.atlassian.net"] },
+  "configurationSchema": {
+    "type": "object",
+    "properties": {
+      "site": { "type": "string", "title": "Atlassian site, for example acme.atlassian.net" },
+      "space": { "type": "string", "title": "Space key, to import one space only" }
+    },
+    "required": ["site"],
+    "additionalProperties": false
+  },
+  "secretSchema": {
+    "type": "object",
+    "properties": {
+      "email": { "type": "string", "title": "Atlassian account email" },
+      "api_token": { "type": "string", "title": "Atlassian API token" }
+    },
+    "required": ["email", "api_token"],
+    "additionalProperties": false
+  }
+}

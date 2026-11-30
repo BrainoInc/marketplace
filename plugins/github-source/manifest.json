@@ -1,0 +1,25 @@
+{
+  "protocolVersion": 2,
+  "id": "braino.github-source",
+  "version": "1.0.0",
+  "name": "GitHub issues and discussions",
+  "capabilities": { "source.pull": 1 },
+  "permissions": { "network": ["api.github.com"] },
+  "configurationSchema": {
+    "type": "object",
+    "properties": {
+      "repository": { "type": "string", "title": "Repository, as owner/name" },
+      "adr_path": { "type": "string", "title": "Folder of decision records, for example docs/adr" }
+    },
+    "required": ["repository"],
+    "additionalProperties": false
+  },
+  "secretSchema": {
+    "type": "object",
+    "properties": {
+      "token": { "type": "string", "title": "GitHub personal access token" }
+    },
+    "required": ["token"],
+    "additionalProperties": false
+  }
+}

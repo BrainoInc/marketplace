@@ -70,10 +70,9 @@ Use Node 22, pnpm 10.33.2, and Rust 1.100.0.
 ```sh
 corepack pnpm install --frozen-lockfile
 rustup target add wasm32-wasip2 --toolchain 1.100.0
-cargo +1.100.0 build --locked --release --target wasm32-wasip2 --manifest-path plugins/notion/Cargo.toml
-cargo +1.100.0 build --locked --release --target wasm32-wasip2 --manifest-path plugins/gemini-chat/Cargo.toml
-corepack pnpm dlx @bytecodealliance/jco@1.42.0 transpile plugins/gemini-chat/target/wasm32-wasip2/release/braino_gemini_chat.wasm --instantiation async --name gemini --out-dir plugins/gemini-chat/target/conformance
-node --test plugins/gemini-chat/contract.test.mjs
+for manifest in plugins/*/Cargo.toml; do cargo +1.100.0 build --locked --release --target wasm32-wasip2 --manifest-path "$manifest"; done
+for test in plugins/*/contract.test.mjs; do plugin=$(dirname "$test"); corepack pnpm dlx @bytecodealliance/jco@1.42.0 transpile "$plugin"/target/wasm32-wasip2/release/*.wasm --instantiation async --name plugin --out-dir "$plugin/target/conformance"; done
+node --test plugins/*/contract.test.mjs
 corepack pnpm test
 corepack pnpm build
 ```

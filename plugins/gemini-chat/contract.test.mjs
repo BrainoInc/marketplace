@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { instantiate } from "./target/conformance/gemini.js";
+import { instantiate } from "./target/conformance/plugin.js";
 
 test("the built Gemini component sends only chat data through the declared host", async () => {
   const requests = [];
