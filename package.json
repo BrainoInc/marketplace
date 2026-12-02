@@ -9,12 +9,12 @@
   },
   "scripts": {
     "test": "node --test scripts/*.test.mjs",
-    "build": "node scripts/catalog.mjs",
+    "build": "node scripts/catalog.mjs && node scripts/collections.mjs",
     "start:statistics": "node server/statistics.mjs"
   },
   "dependencies": {
-    "@braino/plugin-runtime": "https://github.com/BrainoInc/braino/releases/download/v0.1.64/braino-plugin-runtime-0.1.64.tgz",
-    "sigstore": "4.1.1",
-    "semver": "7.8.6"
+    "@braino/plugin-runtime": "https://github.com/BrainoInc/braino/releases/download/v0.1.72/braino-plugin-runtime-0.1.72.tgz",
+    "semver": "7.8.6",
+    "sigstore": "4.1.1"
   }
 }

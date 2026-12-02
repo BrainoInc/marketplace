@@ -50,6 +50,40 @@ Anyone can browse **/plugins/directory** on a Braino Open installation with dire
 
 The directory labels support as official, community or partner. Maintainers can assign the editorial collections `noteworthy` or `popular` in `listing.featured`. These labels have no numeric install or rating threshold. The public directory reads the same reviewed metadata as the workspace marketplace.
 
+## Publish a collection
+
+A collection is what a workspace adds: the records it keeps, the policies its agents follow and, when an app fills it, the source plugin that reads the app and which of its record types becomes which record. Braino creates the collection from it, checks every import against its records and briefs every agent with its policies.
+
+1. Describe it in `collections.json`. Each record is a Braino node type (`reference`, `action`, `decision`, `intent`, `idea`, `rule`, `eval`, `log`, `state` or `principal`) with a `kind` that tells records of one node type apart. Policies are plain sentences, at most 20 of 500 characters.
+2. If an app fills it, name the source plugin in `fillsFrom.pluginId` and map the record types its documents carry (`record.type`) to your records. The plugin must already be in `plugins.json`. [Fireflies](plugins/fireflies) sends meetings and action items as typed records.
+3. [Submit the collection for review](https://github.com/BrainoInc/marketplace/issues/new?template=submit-collection.yml). Maintainers read its policies as closely as a plugin's code, since every agent in a workspace that adds it follows them.
+4. Open a catalog pull request that adds the entry to [collections.json](collections.json):
+
+```json
+{
+  "id": "example.roadmap",
+  "name": "Roadmap",
+  "description": "Projects and their issues, with status and owners.",
+  "publisher": "Example Tools",
+  "issuesUrl": "https://github.com/example-tools/roadmap/issues",
+  "keywords": ["planning", "projects"],
+  "records": [
+    { "name": "Project", "nodeType": "intent", "kind": "project", "description": "A goal and its date." },
+    { "name": "Issue", "nodeType": "action", "kind": "issue", "description": "Work toward it.", "fields": ["assignee"] }
+  ],
+  "policies": ["Record why a project's target date moves."],
+  "fillsFrom": { "app": "Linear", "pluginId": "braino.linear", "map": { "project": "Project", "issue": "Issue" } },
+  "listing": {
+    "support": "community",
+    "categories": ["Project Management"],
+    "sourceUrl": "https://github.com/example-tools/roadmap",
+    "documentationUrl": "https://github.com/example-tools/roadmap#readme"
+  }
+}
+```
+
+A merge on main signs the collections as `collections.json` beside the plugin catalog. A collection keeps its publisher; only Braino's own may name one of Braino's code templates.
+
 ## Test Gemini Chat
 
 Gemini Chat is a pilot for clients that support installing chat providers from the catalog. The owner supplies a workspace Gemini API key, chooses a model, tests the connection and then selects the provider for workspace chat. Google receives the messages and context Braino supplies for each request. The plugin requests no collection grants or Google Workspace scopes.

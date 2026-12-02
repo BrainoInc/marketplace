@@ -29,6 +29,10 @@ const meeting = (number, extra = {}) => ({
 
 const meetings = (from, count) => Array.from({ length: count }, (_, index) => meeting(from + index));
 
+// The meetings among a page's documents, leaving out their action items.
+const meetingIds = (documents) =>
+  documents.filter((document) => document.record.type === "meeting").map((document) => document.externalId);
+
 // The built component behind a host whose Fireflies answers with `reply`.
 async function fireflies(reply) {
   const requests = [];
@@ -90,10 +94,58 @@ test("imports a meeting as its facts, Fireflies' summary and one paragraph per s
           participants: ["ada@acme.test", "grace@acme.test"],
           durationMinutes: 31.6,
         },
+        record: {
+          type: "meeting",
+          fields: {
+            organizer: "ada@acme.test",
+            participants: ["ada@acme.test", "grace@acme.test"],
+            duration_minutes: 31.6,
+          },
+        },
+      },
+      {
+        externalId: "meeting-1#action-1",
+        title: "Write the release checklist",
+        content: "Grace: Write the release checklist",
+        url: "https://app.fireflies.ai/view/meeting-1#action-1",
+        updatedAt: "2024-02-29T16:30:00.000Z",
+        createdAt: "2024-02-29T16:30:00.000Z",
+        record: {
+          type: "action_item",
+          fields: { assignee: "Grace" },
+          links: [{ relation: "derived_from", to: "meeting-1" }],
+        },
       },
     ],
     nextCursor: null,
   });
+});
+
+test("makes each action item a record of its own, owed by the person named above it", async () => {
+  const { invoke } = await fireflies(
+    transcripts([
+      meeting(1, {
+        summary: {
+          action_items:
+            "**Grace**\n- Write the release checklist (12:40)\n- Book the room\n**Ada**\nShip v2 (1:02:15)",
+        },
+      }),
+      meeting(2, { summary: { action_items: "Follow up with legal" } }),
+    ]),
+  );
+  const items = invoke("source.pull", { cursor: null }).documents.filter(
+    (document) => document.record.type === "action_item",
+  );
+  assert.deepEqual(
+    items.map((item) => [item.externalId, item.title, item.record.fields.assignee]),
+    [
+      ["meeting-1#action-1", "Write the release checklist", "Grace"],
+      ["meeting-1#action-2", "Book the room", "Grace"],
+      ["meeting-1#action-3", "Ship v2", "Ada"],
+      ["meeting-2#action-1", "Follow up with legal", null],
+    ],
+  );
+  assert.deepEqual(items[3].record.links, [{ relation: "derived_from", to: "meeting-2" }]);
 });
 
 test("pages by how many meetings it has read and ends on a short page", async () => {
@@ -102,7 +154,7 @@ test("pages by how many meetings it has read and ends on a short page", async ()
   );
 
   const first = invoke("source.pull", { cursor: null });
-  assert.deepEqual(first.documents.map((document) => document.externalId), [
+  assert.deepEqual(meetingIds(first.documents), [
     "meeting-1",
     "meeting-2",
     "meeting-3",
@@ -113,7 +165,7 @@ test("pages by how many meetings it has read and ends on a short page", async ()
 
   const last = invoke("source.pull", { cursor: first.nextCursor });
   assert.deepEqual(requests[1].body.variables, { limit: 5, skip: 5 });
-  assert.deepEqual(last.documents.map((document) => document.externalId), ["meeting-6", "meeting-7"]);
+  assert.deepEqual(meetingIds(last.documents), ["meeting-6", "meeting-7"]);
   assert.equal(last.nextCursor, null);
 });
 
@@ -141,7 +193,9 @@ test("dates a meeting from Fireflies' milliseconds when it sends no ISO date", a
     transcripts(dates.map(([date], index) => meeting(index + 1, { dateString: null, date }))),
   );
 
-  const { documents } = invoke("source.pull", { cursor: null });
+  const documents = invoke("source.pull", { cursor: null }).documents.filter(
+    (document) => document.record.type === "meeting",
+  );
   assert.deepEqual(documents.map((document) => document.updatedAt), dates.map(([, iso]) => iso));
   assert.deepEqual(documents.map((document) => document.createdAt), dates.map(([, iso]) => iso));
   assert.match(documents[0].content, /^\*\*Date:\*\* 2024-02-29T23:59:59\.999Z · /);
@@ -211,7 +265,7 @@ test("leaves a meeting that is still live for a later sync, and still counts it 
   const { invoke } = await fireflies(transcripts([meeting(1, { is_live: true }), ...meetings(2, 4)]));
 
   const page = invoke("source.pull", { cursor: null });
-  assert.deepEqual(page.documents.map((document) => document.externalId), [
+  assert.deepEqual(meetingIds(page.documents), [
     "meeting-2",
     "meeting-3",
     "meeting-4",

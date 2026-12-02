@@ -1,0 +1,40 @@
+name: Submit a collection
+description: Submit a collection, or a change to one, for marketplace review.
+title: "[Collection submission] "
+body:
+  - type: input
+    id: publisher
+    attributes:
+      label: Collection and publisher
+      description: Include the collection ID (publisher.name) and your role in maintaining it.
+    validations: {required: true}
+  - type: input
+    id: project
+    attributes: {label: Source repository, placeholder: "https://github.com/your-org/your-collection"}
+    validations: {required: true}
+  - type: textarea
+    id: collection
+    attributes:
+      label: collection.json
+      description: The records it keeps, its policies and, if an app fills it, the source plugin and its map. Paste it here.
+      render: json
+    validations: {required: true}
+  - type: textarea
+    id: policies
+    attributes:
+      label: Why each policy
+      description: Every agent in a workspace that adds the collection follows its policies. Say what each one is for.
+    validations: {required: true}
+  - type: input
+    id: plugin
+    attributes:
+      label: Source plugin
+      description: The plugin that fills it, if any. It must be in the catalog already or submitted alongside.
+  - type: input
+    id: docs
+    attributes: {label: Documentation, placeholder: "https://github.com/your-org/your-collection#readme"}
+    validations: {required: true}
+  - type: input
+    id: issues
+    attributes: {label: Public issue tracker}
+    validations: {required: true}

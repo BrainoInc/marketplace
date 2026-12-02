@@ -1,15 +1,18 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parsePluginManifest } from "@braino/plugin-runtime";
+import { parseCollectionListing, parsePluginManifest } from "@braino/plugin-runtime";
 import { verify } from "sigstore";
 
 const repository = "https://github.com/BrainoInc/marketplace";
 let pending;
-async function readPublishedCatalog() {
+// One signed file of the reviewed release; `missing` is what a file the
+// catalog hasn't published yet reads as.
+async function readSigned(file, missing) {
   const response = await fetch(
-    repository + "/releases/download/catalog/catalog.json",
+    repository + "/releases/download/catalog/" + file,
     { signal: AbortSignal.timeout(12000) },
   );
+  if (response.status === 404 && missing) return missing;
   if (!response.ok) throw Error("Catalog download failed");
   const { payload, bundle } = await response.json();
   if (
@@ -26,7 +29,40 @@ async function readPublishedCatalog() {
       repository + "/.github/workflows/publish.yml@refs/heads/main",
     certificateIssuer: "https://token.actions.githubusercontent.com",
   });
-  return JSON.parse(bytes.toString()).flatMap((entry) => {
+  return JSON.parse(bytes.toString());
+}
+
+// A collection as the directory shows it: what it keeps, how its app fills it.
+function collectionCard(entry) {
+  let listing;
+  try {
+    listing = parseCollectionListing(entry);
+  } catch {
+    return [];
+  }
+  if (!entry.listing?.support) return [];
+  return [
+    {
+      id: listing.id,
+      name: listing.name,
+      description: listing.description,
+      publisher: listing.publisher,
+      support: entry.listing.support,
+      ...(listing.fillsFrom ? { app: listing.fillsFrom.app } : {}),
+      keywords: listing.keywords,
+      records: listing.records.map(({ name, description }) => ({ name, description })),
+      policies: listing.policies,
+      map: Object.entries(listing.fillsFrom?.map ?? {}).map(([from, to]) => ({ from, to })),
+    },
+  ];
+}
+
+async function readPublishedCatalog() {
+  const [entries, collections] = await Promise.all([
+    readSigned("catalog.json"),
+    readSigned("collections.json", []),
+  ]);
+  const plugins = entries.flatMap((entry) => {
     let manifest;
     try {
       manifest = parsePluginManifest(entry.manifest);
@@ -65,6 +101,7 @@ async function readPublishedCatalog() {
       },
     ];
   });
+  return { plugins, collections: collections.flatMap(collectionCard) };
 }
 export default async function catalog(request, response) {
   if (request.method !== "GET")
@@ -73,12 +110,12 @@ export default async function catalog(request, response) {
     pending ??= readPublishedCatalog().finally(() => {
       pending = undefined;
     });
-    const plugins = await pending;
+    const { plugins, collections } = await pending;
     response.setHeader(
       "Cache-Control",
       "public, max-age=30, s-maxage=60, stale-while-revalidate=300",
     );
-    return response.status(200).json({ plugins });
+    return response.status(200).json({ plugins, collections });
   } catch {
     return response
       .status(503)

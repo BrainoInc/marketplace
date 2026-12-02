@@ -3,8 +3,12 @@ import { createRoot } from "react-dom/client";
 import {
   AppHeader,
   BrainoMark,
+  CollectionCatalog,
+  CollectionPage,
   PageMain,
   PluginMarketplace,
+  PublishCollection,
+  previewCollection,
 } from "@braino/ui";
 import {
   LOCALE_PARAM,
@@ -28,7 +32,10 @@ import "./style.css";
 const repository = "https://github.com/BrainoInc/marketplace";
 const query = new URLSearchParams(location.search);
 const plugin = query.get("plugin") ?? "";
-const view = query.get("view") === "publish" ? "publish" : "discover";
+const view = ["publish", "collections"].includes(query.get("view"))
+  ? query.get("view")
+  : "discover";
+const collection = query.get("collection") ?? "";
 const picker = location.pathname === "/plugins/marketplace";
 // The reader's theme and language, saved in this browser the way a workspace
 // saves them.
@@ -89,6 +96,15 @@ function workspace(address) {
         }
         return target.href;
       },
+      // Where this workspace adds one of the marketplace's collections.
+      add(collectionId) {
+        const target = new URL(url.origin);
+        target.pathname =
+          (hosted ? "/workspaces/" + hosted[1] : "") +
+          "/collections/add/" +
+          encodeURIComponent(collectionId);
+        return target.href;
+      },
     };
   } catch {
     return null;
@@ -133,6 +149,33 @@ function InstallAction({ listed }) {
   );
 }
 
+function AddCollectionAction({ listed }) {
+  const t = useT();
+  const remembered = rememberedWorkspace();
+  const picker =
+    "/plugins/marketplace?" + new URLSearchParams({ collection: listed.id });
+  if (!remembered)
+    return (
+      <a className={primaryButton} href={picker}>
+        {t("Add to a workspace")}
+        <Arrow />
+      </a>
+    );
+  return (
+    <div className="flex min-w-0 flex-col items-start gap-2 sm:items-end">
+      <a className={primaryButton} href={remembered.add(listed.id)}>
+        <span className="min-w-0 break-all">
+          {t("Add to {workspace}", { workspace: remembered.name })}
+        </span>
+        <Arrow />
+      </a>
+      <a href={picker} className="font-mono text-xs">
+        {t("Use another workspace")}
+      </a>
+    </div>
+  );
+}
+
 function WorkspacePicker() {
   const t = useT();
   const [url, setUrl] = useState(() => rememberedWorkspace()?.address ?? "");
@@ -154,16 +197,21 @@ function WorkspacePicker() {
     } catch {
       // Private browsing: the workspace opens all the same, it is just not remembered.
     }
-    location.assign(chosen.open(listed));
+    location.assign(collection ? chosen.add(collection) : chosen.open(listed));
   }
   return (
     <div className="mx-auto max-w-xl space-y-5">
       <a
-        href={"/?" + new URLSearchParams({ view: "discover", plugin })}
+        href={
+          "/?" +
+          new URLSearchParams(
+            collection ? { view: "collections", collection } : { view: "discover", plugin },
+          )
+        }
         className="inline-flex items-center gap-1.5 font-mono text-xs"
       >
         <Arrow back />
-        {t("Back to the plugin")}
+        {collection ? t("Back to the collection") : t("Back to the plugin")}
       </a>
       <form
         onSubmit={openWorkspace}
@@ -171,12 +219,16 @@ function WorkspacePicker() {
       >
         <div className="space-y-2">
           <h1 className="text-2xl font-semibold tracking-tight">
-            {listed.builtIn
-              ? t("Open your workspace")
-              : t("Review workspace access")}
+            {collection
+              ? t("Add it to your workspace")
+              : listed.builtIn
+                ? t("Open your workspace")
+                : t("Review workspace access")}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {listed.builtIn
+            {collection
+              ? t("Open your workspace to add the collection and connect its app.")
+              : listed.builtIn
               ? t(
                   "This plugin ships with Braino. Open your workspace to set it up.",
                 )
@@ -207,6 +259,46 @@ function WorkspacePicker() {
         </button>
       </form>
     </div>
+  );
+}
+
+// The directory's two shelves: plugins, and the collections built on them.
+function Sections() {
+  const t = useT();
+  const shelves = [
+    ["discover", t("Plugins")],
+    ["collections", t("Collections")],
+  ];
+  return (
+    <nav aria-label={t("Sections")} className="flex gap-2">
+      {shelves.map(([value, label]) => (
+        <a
+          key={value}
+          href={"/?" + new URLSearchParams({ view: value })}
+          aria-current={view === value || (value === "discover" && view === "publish") ? "page" : undefined}
+          className={
+            "rounded-full px-3 py-1 text-xs no-underline " +
+            (view === value || (value === "discover" && view === "publish")
+              ? "neu-pressed text-primary"
+              : "neu-button")
+          }
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+function Collections({ listings }) {
+  const selected = listings.find((listed) => listed.id === collection);
+  if (selected)
+    return <CollectionPage collection={selected} action={<AddCollectionAction listed={selected} />} />;
+  return (
+    <CollectionCatalog
+      collections={listings}
+      hrefFor={(listed) => "/?" + new URLSearchParams({ view: "collections", collection: listed.id })}
+    />
   );
 }
 
@@ -282,22 +374,24 @@ function Directory() {
     async function load(path) {
       const response = await fetch(path, { signal: control.signal });
       if (!response.ok) throw Error();
-      return (await response.json()).plugins;
+      return response.json();
     }
     load("/api/catalog")
-      .then((plugins) => setCatalog({ plugins, catalogUnavailable: false }))
+      .then(({ plugins, collections }) =>
+        setCatalog({ plugins, listings: collections ?? [], catalogUnavailable: false }),
+      )
       .catch(() => {
         if (!control.signal.aborted)
-          setCatalog({ plugins: [], catalogUnavailable: true });
+          setCatalog({ plugins: [], listings: [], catalogUnavailable: true });
       });
     load("/v1/plugin-statistics")
-      .then(setTotals)
+      .then(({ plugins }) => setTotals(plugins))
       .catch(() => {});
     return () => control.abort();
   }, []);
   const counts = new Map(totals.map((row) => [row.pluginId, row]));
   const data = catalog && {
-    ...catalog,
+    catalogUnavailable: catalog.catalogUnavailable,
     collections: [],
     plugins: withBuiltInPlugins(
       t,
@@ -361,9 +455,13 @@ function Directory() {
         {!landing && !picker && (
           <h1 className="sr-only">{t("Plugin marketplace")}</h1>
         )}
+        {!picker && <Sections />}
         {picker ? (
           <WorkspacePicker />
+        ) : data && view === "collections" ? (
+          <Collections listings={catalog.listings} />
         ) : data ? (
+          <>
           <PluginMarketplace
             directoryOnly
             directoryAction={(listed) => <InstallAction listed={listed} />}
@@ -375,6 +473,17 @@ function Directory() {
               unavailable: t("The release catalog is unavailable."),
             }}
           />
+          {view === "publish" && (
+            <section className="space-y-4 pt-4">
+              <h2 className="text-xl font-semibold">{t("Publish a collection")}</h2>
+              <PublishCollection
+                preview={previewCollection}
+                submitHref={repository + "/issues/new?template=submit-collection.yml"}
+                guideHref={repository + "#publish-a-collection"}
+              />
+            </section>
+          )}
+          </>
         ) : (
           <Loading />
         )}
