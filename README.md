@@ -55,9 +55,10 @@ The directory labels support as official, community or partner. Maintainers can 
 A collection is what a workspace adds: the records it keeps, the policies its agents follow and, when an app fills it, the source plugin that reads the app and which of its record types becomes which record. Braino creates the collection from it, checks every import against its records and briefs every agent with its policies.
 
 1. Describe it in `collections.json`. Each record is a Braino node type (`reference`, `action`, `decision`, `intent`, `idea`, `rule`, `eval`, `log`, `state` or `principal`) with a `kind` that tells records of one node type apart. Policies are plain sentences, at most 20 of 500 characters.
-2. If an app fills it, name the source plugin in `fillsFrom.pluginId` and map the record types its documents carry (`record.type`) to your records. The plugin must already be in `plugins.json`. [Fireflies](plugins/fireflies) sends meetings and action items as typed records.
-3. [Submit the collection for review](https://github.com/BrainoInc/marketplace/issues/new?template=submit-collection.yml). Maintainers read its policies as closely as a plugin's code, since every agent in a workspace that adds it follows them.
-4. Open a catalog pull request that adds the entry to [collections.json](collections.json):
+2. Name its use case as its one `listing.categories` entry: `Team communication`, `Version control`, `Issue tracking`, `Meetings`, `Docs and notes`, `Decisions`, `Product ideas`, `Testing`, `How your team works` or `Agents`. Add a collection lists every collection under its use case, beside the others that serve it.
+3. If an app fills it, name the source plugin in `fillsFrom.pluginId` and map the record types its documents carry (`record.type`) to your records. The plugin must already be in `plugins.json`. [Fireflies](plugins/fireflies) sends meetings and action items as typed records.
+4. [Submit the collection for review](https://github.com/BrainoInc/marketplace/issues/new?template=submit-collection.yml). Maintainers read its policies as closely as a plugin's code, since every agent in a workspace that adds it follows them.
+5. Open a catalog pull request that adds the entry to [collections.json](collections.json):
 
 ```json
 {
@@ -75,7 +76,7 @@ A collection is what a workspace adds: the records it keeps, the policies its ag
   "fillsFrom": { "app": "Linear", "pluginId": "braino.linear", "map": { "project": "Project", "issue": "Issue" } },
   "listing": {
     "support": "community",
-    "categories": ["Project Management"],
+    "categories": ["Issue tracking"],
     "sourceUrl": "https://github.com/example-tools/roadmap",
     "documentationUrl": "https://github.com/example-tools/roadmap#readme"
   }

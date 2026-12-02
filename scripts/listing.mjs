@@ -1,3 +1,5 @@
+import { COLLECTION_USE_CASES, collectionUseCase } from "@braino/plugin-runtime";
+
 const supportTypes = new Set(["official", "community", "partner"]);
 const features = new Set(["noteworthy", "popular"]);
 
@@ -80,6 +82,13 @@ export function listingMetadata(entry, manifest, { kind = "plugin" } = {}) {
   }
   if (kind === "collection") {
     // Nothing to compare: the collection.json under review is the release.
+    // Its one category is its use case, which Add a collection lists it under.
+    if (!collectionUseCase(listing.categories.map((value) => value.trim())))
+      throw new Error(
+        "Name the collection's use case as its one category: " +
+          COLLECTION_USE_CASES.join(", ") +
+          ".",
+      );
   } else if (entry.url) {
     const release = new URL(entry.url);
     const repository = (url) => url.pathname.split("/").slice(1, 3).join("/").toLowerCase();

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 // Use Braino's actual marketplace components, translations, logos, and theme.
-const revision = "1d572cbfde440a0f882ae3555b8da1c396a0f322";
+const revision = "02d78a3151c66dff7e9075da7baa181a5d84f8fa";
 const scratch = await mkdtemp(join(tmpdir(), "braino-directory-"));
 const core = process.env.BRAINO_DIRECTORY_CORE
   ? resolve(process.env.BRAINO_DIRECTORY_CORE)

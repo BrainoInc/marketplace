@@ -1,6 +1,10 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parseCollectionListing, parsePluginManifest } from "@braino/plugin-runtime";
+import {
+  collectionUseCase,
+  parseCollectionListing,
+  parsePluginManifest,
+} from "@braino/plugin-runtime";
 import { verify } from "sigstore";
 
 const repository = "https://github.com/BrainoInc/marketplace";
@@ -40,7 +44,8 @@ function collectionCard(entry) {
   } catch {
     return [];
   }
-  if (!entry.listing?.support) return [];
+  const useCase = collectionUseCase(entry.listing?.categories ?? []);
+  if (!entry.listing?.support || !useCase) return [];
   return [
     {
       id: listing.id,
@@ -48,6 +53,7 @@ function collectionCard(entry) {
       description: listing.description,
       publisher: listing.publisher,
       support: entry.listing.support,
+      useCase,
       ...(listing.fillsFrom ? { app: listing.fillsFrom.app } : {}),
       keywords: listing.keywords,
       records: listing.records.map(({ name, description }) => ({ name, description })),

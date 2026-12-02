@@ -25,7 +25,7 @@ const roadmap = {
   },
   listing: {
     support: "community",
-    categories: ["Project Management"],
+    categories: ["Issue tracking"],
     sourceUrl: source,
     documentationUrl: source + "#readme",
   },
@@ -71,6 +71,15 @@ test("only Braino makes a collection from one of its templates, and only from it
 test("a collection's records and map are checked like the core checks them", async (t) => {
   await assert.rejects(build(t, [{ ...roadmap, records: [] }]), /at least one kind of record/);
   await assert.rejects(build(t, [roadmap, roadmap]), /unique/);
+});
+
+test("a collection names one use case, which Add a collection lists it under", async (t) => {
+  for (const categories of [["Project Management"], ["Issue tracking", "Meetings"]]) {
+    await assert.rejects(
+      build(t, [{ ...roadmap, listing: { ...roadmap.listing, categories } }]),
+      /use case as its one category: Team communication, Version control/,
+    );
+  }
 });
 
 test("a collection keeps its publisher", () => {
