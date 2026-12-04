@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@braino/plugin-runtime':
-        specifier: https://github.com/BrainoInc/braino/releases/download/v0.1.64/braino-plugin-runtime-0.1.64.tgz
-        version: https://github.com/BrainoInc/braino/releases/download/v0.1.64/braino-plugin-runtime-0.1.64.tgz
+        specifier: https://github.com/BrainoInc/braino/releases/download/v0.1.74/braino-plugin-runtime-0.1.74.tgz
+        version: https://github.com/BrainoInc/braino/releases/download/v0.1.74/braino-plugin-runtime-0.1.74.tgz
       semver:
         specifier: 7.8.6
         version: 7.8.6
@@ -20,9 +20,9 @@ importers:
 
 packages:
 
-  '@braino/plugin-runtime@https://github.com/BrainoInc/braino/releases/download/v0.1.64/braino-plugin-runtime-0.1.64.tgz':
-    resolution: {integrity: sha512-eYXvi7kmhu0yCoEC9t8e4QfhjR+txnzRYZ+nzE8fkzd2D1aOht8iwJY7Xph6R2kd9NjLtqAoCr7tsJBMq1xNLg==, tarball: https://github.com/BrainoInc/braino/releases/download/v0.1.64/braino-plugin-runtime-0.1.64.tgz}
-    version: 0.1.64
+  '@braino/plugin-runtime@https://github.com/BrainoInc/braino/releases/download/v0.1.74/braino-plugin-runtime-0.1.74.tgz':
+    resolution: {tarball: https://github.com/BrainoInc/braino/releases/download/v0.1.74/braino-plugin-runtime-0.1.74.tgz}
+    version: 0.1.74
 
   '@gar/promise-retry@1.0.3':
     resolution: {integrity: sha512-GmzA9ckNokPypTg10pgpeHNQe7ph+iIKKmhKu3Ob9ANkswreCx7R3cKmY781K8QK3AqVL3xVh9A42JvIAbkkSA==}
@@ -228,7 +228,7 @@ packages:
 
 snapshots:
 
-  '@braino/plugin-runtime@https://github.com/BrainoInc/braino/releases/download/v0.1.64/braino-plugin-runtime-0.1.64.tgz': {}
+  '@braino/plugin-runtime@https://github.com/BrainoInc/braino/releases/download/v0.1.74/braino-plugin-runtime-0.1.74.tgz': {}
 
   '@gar/promise-retry@1.0.3': {}
 
