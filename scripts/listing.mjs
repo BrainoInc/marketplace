@@ -1,3 +1,5 @@
+import { COLLECTION_USE_CASES, collectionUseCase } from "@braino/plugin-runtime";
+
 const supportTypes = new Set(["official", "community", "partner"]);
 const features = new Set(["noteworthy", "popular"]);
 
@@ -48,7 +50,9 @@ function pageContent(listing) {
   };
 }
 
-export function listingMetadata(entry, manifest) {
+// A collection is data the catalog itself carries: no release asset of its own
+// to tie to the source repository (the plugin that fills it has one).
+export function listingMetadata(entry, manifest, { kind = "plugin" } = {}) {
   const listing = entry.listing;
   if (!listing || !supportTypes.has(listing.support))
     throw new Error("Choose a supported publisher type.");
@@ -76,7 +80,16 @@ export function listingMetadata(entry, manifest) {
   ) {
     throw new Error("First-party listings must link a BrainoInc source repository.");
   }
-  if (entry.url) {
+  if (kind === "collection") {
+    // Nothing to compare: the collection.json under review is the release.
+    // Its one category is its use case, which Add a collection lists it under.
+    if (!collectionUseCase(listing.categories.map((value) => value.trim())))
+      throw new Error(
+        "Name the collection's use case as its one category: " +
+          COLLECTION_USE_CASES.join(", ") +
+          ".",
+      );
+  } else if (entry.url) {
     const release = new URL(entry.url);
     const repository = (url) => url.pathname.split("/").slice(1, 3).join("/").toLowerCase();
     if (source.origin !== release.origin || repository(source) !== repository(release)) {

@@ -1,7 +1,7 @@
 {
   "protocolVersion": 2,
   "id": "braino.github-source",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": "GitHub issues and discussions",
   "capabilities": { "source.pull": 1 },
   "permissions": { "network": ["api.github.com"] },

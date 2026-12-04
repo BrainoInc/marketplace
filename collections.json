@@ -1,0 +1,42 @@
+[
+  {
+    "id": "braino.meetings",
+    "name": "Meetings",
+    "description": "Every recorded meeting, with who came and who owes what, each action item a record linked to its meeting.",
+    "publisher": "Braino",
+    "issuesUrl": "https://github.com/BrainoInc/marketplace/issues",
+    "keywords": ["calls", "standups", "transcripts", "recordings", "action items", "zoom"],
+    "records": [
+      {
+        "name": "Meeting",
+        "nodeType": "reference",
+        "kind": "meeting",
+        "description": "The summary and transcript, who organized it and who came.",
+        "fields": ["organizer", "participants", "duration_minutes"]
+      },
+      {
+        "name": "Action item",
+        "nodeType": "action",
+        "kind": "action_item",
+        "description": "Who owes what, linked to the meeting it came from.",
+        "fields": ["assignee"]
+      }
+    ],
+    "policies": [
+      "When an action item is done, record what came of it on the item rather than in a new record."
+    ],
+    "fillsFrom": {
+      "app": "Fireflies",
+      "pluginId": "braino.fireflies",
+      "map": { "meeting": "Meeting", "action_item": "Action item" }
+    },
+    "listing": {
+      "support": "official",
+      "categories": ["Meetings"],
+      "featured": ["noteworthy"],
+      "sourceUrl": "https://github.com/BrainoInc/marketplace",
+      "documentationUrl": "https://github.com/BrainoInc/marketplace#publish-a-collection",
+      "iconUrl": "https://braino-marketplace.vercel.app/icons/fireflies.svg"
+    }
+  }
+]

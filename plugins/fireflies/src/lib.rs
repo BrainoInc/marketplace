@@ -195,6 +195,34 @@ fn content(transcript: &Value, date: &str) -> Option<String> {
     Some(sections.join("\n\n"))
 }
 
+/// Fireflies' action items as who owes what: a `**Name**` line names who owes
+/// the items under it, and a trailing timestamp like "(12:40)" is dropped.
+fn action_items(value: &Value) -> Vec<(Option<String>, String)> {
+    let mut owner = None;
+    let mut items = Vec::new();
+    for line in words(value, "\n").lines() {
+        let line = line.trim();
+        if line.len() > 4 && line.starts_with("**") && line.ends_with("**") {
+            let name = line[2..line.len() - 2].trim();
+            owner = (!name.is_empty()).then(|| name.to_string());
+            continue;
+        }
+        let mut what = line.trim_start_matches(['-', '•', '*']).trim();
+        if let Some(open) = what.rfind('(') {
+            let stamp = &what[open + 1..];
+            if stamp.ends_with(')')
+                && stamp[..stamp.len() - 1].chars().all(|c| c.is_ascii_digit() || c == ':')
+            {
+                what = what[..open].trim_end();
+            }
+        }
+        if !what.is_empty() {
+            items.push((owner.clone(), what.to_string()));
+        }
+    }
+    items
+}
+
 fn pull(input: Input) -> Result<String, String> {
     let key = host::secret("api_key")?;
     // The cursor is how many meetings earlier calls have already read.
@@ -234,11 +262,13 @@ fn pull(input: Input) -> Result<String, String> {
         let title = if title.is_empty() { "Untitled meeting" } else { &title };
         let date = held(transcript)?;
         let body = content(transcript, &date);
+        let id = text(transcript, "id")?;
+        let url = text(transcript, "transcript_url")?;
         documents.push(json!({
-            "externalId": text(transcript, "id")?,
+            "externalId": id,
             "title": title,
             "content": body.as_deref().unwrap_or(title),
-            "url": text(transcript, "transcript_url")?,
+            "url": url,
             "updatedAt": date,
             "createdAt": date,
             "metadata": {
@@ -246,7 +276,39 @@ fn pull(input: Input) -> Result<String, String> {
                 "participants": transcript["participants"],
                 "durationMinutes": transcript["duration"],
             },
+            // A collection that keeps typed records stores this as a Meeting.
+            "record": {
+                "type": "meeting",
+                "fields": {
+                    "organizer": transcript["organizer_email"],
+                    "participants": transcript["participants"],
+                    "duration_minutes": transcript["duration"],
+                },
+            },
         }));
+        // Each action item is a record of its own, derived from its meeting.
+        for (number, (owner, what)) in action_items(&transcript["summary"]["action_items"])
+            .into_iter()
+            .enumerate()
+        {
+            let number = number + 1;
+            documents.push(json!({
+                "externalId": format!("{id}#action-{number}"),
+                "title": what,
+                "content": match &owner {
+                    Some(owner) => format!("{owner}: {what}"),
+                    None => what.clone(),
+                },
+                "url": format!("{url}#action-{number}"),
+                "updatedAt": date,
+                "createdAt": date,
+                "record": {
+                    "type": "action_item",
+                    "fields": { "assignee": owner },
+                    "links": [{ "relation": "derived_from", "to": id }],
+                },
+            }));
+        }
     }
     // A full page may have more behind it; a short one is the end.
     let next = (transcripts.len() as u64 >= PAGE).then(|| (skip + PAGE).to_string());

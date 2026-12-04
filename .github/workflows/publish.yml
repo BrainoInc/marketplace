@@ -42,6 +42,10 @@ jobs:
         run: |
           gh release download catalog -p catalog.json --dir "$RUNNER_TEMP/current-catalog"
           node scripts/release-identity.mjs "$RUNNER_TEMP/current-catalog/catalog.json" dist/payload.json
+          # Collections are published once the first reviewed one lands.
+          if gh release download catalog -p collections.json --dir "$RUNNER_TEMP/current-catalog" 2>/dev/null; then
+            node scripts/collections.mjs identity "$RUNNER_TEMP/current-catalog/collections.json" dist/collections-payload.json
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with: {name: reviewed-catalog, path: dist, retention-days: 1, if-no-files-found: error}
 
@@ -73,3 +77,4 @@ jobs:
             if ! grep -Fxq "$(basename "$file")" "$RUNNER_TEMP/existing-assets"; then gh release upload catalog "$file"; fi
           done
           gh release upload catalog dist/catalog.json --clobber
+          gh release upload catalog dist/collections.json --clobber
