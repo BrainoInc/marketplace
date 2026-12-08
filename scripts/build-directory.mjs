@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 // Use Braino's actual marketplace components, translations, logos, and theme.
-const revision = "e441df20dd74fec8ada65511e98255cc8fa3d59b";
+const revision = "da1471d828e7abcc4b1ee7eb2527e1fece6e6217";
 const scratch = await mkdtemp(join(tmpdir(), "braino-directory-"));
 const core = process.env.BRAINO_DIRECTORY_CORE
   ? resolve(process.env.BRAINO_DIRECTORY_CORE)
@@ -31,8 +31,8 @@ const staging = await (async () => {
     );
     run("git", ["checkout", "--quiet", "--detach", "FETCH_HEAD"], core);
     run("corepack", ["pnpm", "install", "--frozen-lockfile"], core);
-    for (const pkg of ["@braino/shared", "@braino/ui"])
-      run("corepack", ["pnpm", "--filter", pkg, "build"], core);
+    // The UI package and every workspace package it is built from.
+    run("corepack", ["pnpm", "--filter", "@braino/ui...", "build"], core);
   }
   return mkdtemp(join(web, "marketplace-public-"));
 })();
