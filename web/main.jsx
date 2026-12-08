@@ -78,7 +78,7 @@ function workspace(address) {
     return {
       address: url.origin + (hosted ? "/workspaces/" + hosted[1] : ""),
       name: url.host + (hosted ? "/" + hosted[1] : ""),
-      // Where this workspace reviews a catalog plugin or sets up a built-in one.
+      // Where this workspace reviews a catalog extension or sets up a built-in one.
       open(listed) {
         const target = new URL(url.origin);
         const review = new URLSearchParams({
@@ -89,7 +89,9 @@ function workspace(address) {
           target.pathname = "/workspaces/" + hosted[1] + "/plugins";
           target.search = review;
         } else if (listed.workspacePath) {
-          target.pathname = listed.workspacePath;
+          // Braino moved its store to /extensions and redirects the old /plugins
+          // addresses there; servers from before the move only answer /plugins.
+          target.pathname = listed.workspacePath.replace(/^\/extensions\//, "/plugins/");
         } else {
           target.pathname = "/plugins/marketplace";
           target.search = review;
@@ -111,7 +113,7 @@ function workspace(address) {
   }
 }
 
-// The reader's last workspace, so the next plugin is one click from it.
+// The reader's last workspace, so the next extension is one click from it.
 function rememberedWorkspace() {
   try {
     return workspace(localStorage.getItem(workspaceKey));
@@ -211,7 +213,7 @@ function WorkspacePicker() {
         className="inline-flex items-center gap-1.5 font-mono text-xs"
       >
         <Arrow back />
-        {collection ? t("Back to the collection") : t("Back to the plugin")}
+        {collection ? t("Back to the collection") : t("Back to the extension")}
       </a>
       <form
         onSubmit={openWorkspace}
@@ -230,10 +232,10 @@ function WorkspacePicker() {
               ? t("Open your workspace to add the collection and connect its app.")
               : listed.builtIn
               ? t(
-                  "This plugin ships with Braino. Open your workspace to set it up.",
+                  "This extension ships with Braino. Open your workspace to set it up.",
                 )
               : t(
-                  "Open your workspace to review permissions and install the plugin.",
+                  "Open your workspace to review permissions and install the extension.",
                 )}{" "}
             {t("This browser remembers the workspace for next time.")}
           </p>
@@ -262,11 +264,11 @@ function WorkspacePicker() {
   );
 }
 
-// The directory's two shelves: plugins, and the collections built on them.
+// The directory's two shelves: extensions, and the collections built on them.
 function Sections() {
   const t = useT();
   const shelves = [
-    ["discover", t("Plugins")],
+    ["discover", t("Extensions")],
     ["collections", t("Collections")],
   ];
   return (
@@ -314,14 +316,14 @@ function Hero() {
       <div className="mx-auto flex max-w-6xl items-center gap-10 px-6 py-9 sm:py-12 lg:py-16">
         <div className="max-w-2xl space-y-5">
           <p className="font-mono text-xs uppercase tracking-widest text-primary">
-            {t("Plugin marketplace")}
+            {t("Extension marketplace")}
           </p>
           <h1 className="text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-5xl sm:leading-[1.1]">
             {t("Connect Braino to the tools your team already uses.")}
           </h1>
           <p className="text-pretty text-base text-muted-foreground sm:text-lg">
             {t(
-              "Maintainers review every plugin, sign each release and limit it to the access it declares. Browse here, then install from your workspace.",
+              "Maintainers review every extension, sign each release and limit it to the access it declares. Browse here, then install from your workspace.",
             )}
           </p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-muted-foreground">
@@ -354,7 +356,7 @@ function Loading() {
       role="status"
       className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4"
     >
-      <span className="sr-only">{t("Loading plugins…")}</span>
+      <span className="sr-only">{t("Loading extensions…")}</span>
       {[0, 1, 2].map((card) => (
         <div
           key={card}
@@ -413,7 +415,7 @@ function Directory() {
       }),
     ),
   };
-  // The front page opens with the pitch; a plugin, the publishing guide and
+  // The front page opens with the pitch; an extension, the publishing guide and
   // the workspace picker get straight to the point.
   const landing = !picker && !plugin && view === "discover";
   return (
@@ -422,7 +424,7 @@ function Directory() {
         home={
           <a
             href="/"
-            aria-label={t("Braino plugin marketplace")}
+            aria-label={t("Braino extension marketplace")}
             className="inline-flex items-center hover:opacity-80"
           >
             <BrainoMark height={28} />
@@ -430,7 +432,7 @@ function Directory() {
         }
         badges={
           <span className="hidden truncate text-xs text-muted-foreground sm:block">
-            {t("Plugin marketplace")}
+            {t("Extension marketplace")}
           </span>
         }
         signedOutAction={
@@ -453,7 +455,7 @@ function Directory() {
       {landing && <Hero />}
       <PageMain className="flex-1 space-y-6 py-8">
         {!landing && !picker && (
-          <h1 className="sr-only">{t("Plugin marketplace")}</h1>
+          <h1 className="sr-only">{t("Extension marketplace")}</h1>
         )}
         {!picker && <Sections />}
         {picker ? (
@@ -513,7 +515,7 @@ Promise.all([catalogs.load(locale), pageCatalogs.load(locale)]).then(
   ([braino, page]) => {
     const catalog = { ...braino, ...page };
     document.title =
-      (catalog["Plugin marketplace"] || "Plugin marketplace") + " · Braino";
+      (catalog["Extension marketplace"] || "Extension marketplace") + " · Braino";
     createRoot(document.getElementById("root")).render(
       <I18nProvider locale={locale} catalog={catalog}>
         <Directory />
