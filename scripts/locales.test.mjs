@@ -11,7 +11,9 @@ test("every language says everything the directory page says", async () => {
   const page = await read("main.jsx");
   const sentences = [
     ...new Set(
-      [...page.matchAll(/\bt\(\s*"((?:[^"\\]|\\.)*)"/g)].map(([, text]) => text),
+      // Sentences are said with t("…"), or marked with msg("…") where no
+      // translator is at hand, as in Braino itself.
+      [...page.matchAll(/\b(?:t|msg)\(\s*"((?:[^"\\]|\\.)*)"/g)].map(([, text]) => text),
     ),
   ].sort();
   assert.ok(sentences.length > 0);
