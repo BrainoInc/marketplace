@@ -3,13 +3,27 @@
   "framework": null,
   "buildCommand": "node scripts/build-directory.mjs",
   "outputDirectory": "site-dist",
-  "functions": { "api/catalog.mjs": { "maxDuration": 45 } },
+  "functions": {
+    "api/catalog.mjs": {
+      "maxDuration": 45
+    }
+  },
   "rewrites": [
     {
       "source": "/v1/plugin-statistics",
       "destination": "/api/plugin-statistics"
     },
-    { "source": "/plugins/marketplace", "destination": "/index.html" },
-    { "source": "/plugins/directory", "destination": "/index.html" }
+    {
+      "source": "/extensions/marketplace",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/plugins/marketplace",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/plugins/directory",
+      "destination": "/index.html"
+    }
   ]
 }

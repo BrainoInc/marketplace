@@ -11,6 +11,7 @@ import {
   previewCollection,
 } from "@braino/ui";
 import {
+  msg,
   LOCALE_PARAM,
   localeCookie,
   localeDirection,
@@ -27,6 +28,7 @@ import {
 import { themeFromCookies } from "../app/lib/theme";
 import { catalogs } from "../app/locales/catalog";
 import { pageCatalogs } from "./locales/catalog";
+import { workspace } from "./workspace.mjs";
 import "./style.css";
 
 const repository = "https://github.com/BrainoInc/marketplace";
@@ -36,7 +38,14 @@ const view = ["publish", "collections"].includes(query.get("view"))
   ? query.get("view")
   : "discover";
 const collection = query.get("collection") ?? "";
-const picker = location.pathname === "/plugins/marketplace";
+// Where a reader picks the workspace to take an extension or collection to
+// (/plugins/marketplace is the address older directories linked).
+const pickerPath = "/extensions/marketplace";
+const picker = [pickerPath, "/plugins/marketplace"].includes(location.pathname);
+// Said where hosted Braino has no use for an extension: it fills no collection.
+const hostedHasNoUse = msg(
+  "Braino on braino.dev doesn't use this extension. A self-hosted Braino can install it.",
+);
 // The reader's theme and language, saved in this browser the way a workspace
 // saves them.
 const theme = themeFromCookies(document.cookie);
@@ -62,69 +71,20 @@ function Arrow({ back = false }) {
   );
 }
 
-// A workspace is an HTTPS Braino instance, or one hosted workspace on it.
-function workspace(address) {
-  try {
-    const url = new URL(String(address).trim());
-    if (
-      url.protocol !== "https:" ||
-      url.username ||
-      url.password ||
-      url.origin === location.origin
-    )
-      return null;
-    const hosted = /^\/workspaces\/([a-zA-Z0-9_-]+)\/?$/.exec(url.pathname);
-    if (!hosted && url.pathname !== "/") return null;
-    return {
-      address: url.origin + (hosted ? "/workspaces/" + hosted[1] : ""),
-      name: url.host + (hosted ? "/" + hosted[1] : ""),
-      // Where this workspace reviews a catalog plugin or sets up a built-in one.
-      open(listed) {
-        const target = new URL(url.origin);
-        const review = new URLSearchParams({
-          view: "discover",
-          plugin: listed.id,
-        }).toString();
-        if (hosted) {
-          target.pathname = "/workspaces/" + hosted[1] + "/plugins";
-          target.search = review;
-        } else if (listed.workspacePath) {
-          target.pathname = listed.workspacePath;
-        } else {
-          target.pathname = "/plugins/marketplace";
-          target.search = review;
-        }
-        return target.href;
-      },
-      // Where this workspace adds one of the marketplace's collections.
-      add(collectionId) {
-        const target = new URL(url.origin);
-        target.pathname =
-          (hosted ? "/workspaces/" + hosted[1] : "") +
-          "/collections/add/" +
-          encodeURIComponent(collectionId);
-        return target.href;
-      },
-    };
-  } catch {
-    return null;
-  }
-}
-
-// The reader's last workspace, so the next plugin is one click from it.
+// The reader's last workspace, so the next extension is one click from it.
 function rememberedWorkspace() {
   try {
-    return workspace(localStorage.getItem(workspaceKey));
+    return workspace(localStorage.getItem(workspaceKey), location.origin);
   } catch {
     return null;
   }
 }
 
-function InstallAction({ listed }) {
+function InstallAction({ listed, collections }) {
   const t = useT();
   const remembered = rememberedWorkspace();
   const picker =
-    "/plugins/marketplace?" + new URLSearchParams({ plugin: listed.id });
+    pickerPath + "?" + new URLSearchParams({ plugin: listed.id });
   if (!remembered)
     return (
       <a className={primaryButton} href={picker}>
@@ -132,16 +92,23 @@ function InstallAction({ listed }) {
         <Arrow />
       </a>
     );
+  const href = remembered.open(listed, collections);
   return (
     <div className="flex min-w-0 flex-col items-start gap-2 sm:items-end">
-      <a className={primaryButton} href={remembered.open(listed)}>
-        <span className="min-w-0 break-all">
-          {listed.builtIn
-            ? t("Open in {workspace}", { workspace: remembered.name })
-            : t("Install in {workspace}", { workspace: remembered.name })}
-        </span>
-        <Arrow />
-      </a>
+      {href ? (
+        <a className={primaryButton} href={href}>
+          <span className="min-w-0 break-all">
+            {remembered.hosted
+              ? t("Add to {workspace}", { workspace: remembered.name })
+              : listed.builtIn
+                ? t("Open in {workspace}", { workspace: remembered.name })
+                : t("Install in {workspace}", { workspace: remembered.name })}
+          </span>
+          <Arrow />
+        </a>
+      ) : (
+        <p className="max-w-xs text-sm text-muted-foreground">{t(hostedHasNoUse)}</p>
+      )}
       <a href={picker} className="font-mono text-xs">
         {t("Use another workspace")}
       </a>
@@ -153,7 +120,7 @@ function AddCollectionAction({ listed }) {
   const t = useT();
   const remembered = rememberedWorkspace();
   const picker =
-    "/plugins/marketplace?" + new URLSearchParams({ collection: listed.id });
+    pickerPath + "?" + new URLSearchParams({ collection: listed.id });
   if (!remembered)
     return (
       <a className={primaryButton} href={picker}>
@@ -176,7 +143,7 @@ function AddCollectionAction({ listed }) {
   );
 }
 
-function WorkspacePicker() {
+function WorkspacePicker({ collections }) {
   const t = useT();
   const [url, setUrl] = useState(() => rememberedWorkspace()?.address ?? "");
   const [error, setError] = useState("");
@@ -185,7 +152,7 @@ function WorkspacePicker() {
   ) ?? { id: plugin };
   function openWorkspace(event) {
     event.preventDefault();
-    const chosen = workspace(url);
+    const chosen = workspace(url, location.origin);
     if (!chosen)
       return setError(
         t(
@@ -197,7 +164,9 @@ function WorkspacePicker() {
     } catch {
       // Private browsing: the workspace opens all the same, it is just not remembered.
     }
-    location.assign(collection ? chosen.add(collection) : chosen.open(listed));
+    const href = collection ? chosen.add(collection) : chosen.open(listed, collections ?? []);
+    if (!href) return setError(t(hostedHasNoUse));
+    location.assign(href);
   }
   return (
     <div className="mx-auto max-w-xl space-y-5">
@@ -211,7 +180,7 @@ function WorkspacePicker() {
         className="inline-flex items-center gap-1.5 font-mono text-xs"
       >
         <Arrow back />
-        {collection ? t("Back to the collection") : t("Back to the plugin")}
+        {collection ? t("Back to the collection") : t("Back to the extension")}
       </a>
       <form
         onSubmit={openWorkspace}
@@ -230,10 +199,10 @@ function WorkspacePicker() {
               ? t("Open your workspace to add the collection and connect its app.")
               : listed.builtIn
               ? t(
-                  "This plugin ships with Braino. Open your workspace to set it up.",
+                  "This extension ships with Braino. Open your workspace to set it up.",
                 )
               : t(
-                  "Open your workspace to review permissions and install the plugin.",
+                  "Open your workspace to review permissions and install the extension.",
                 )}{" "}
             {t("This browser remembers the workspace for next time.")}
           </p>
@@ -254,7 +223,11 @@ function WorkspacePicker() {
             {error}
           </p>
         )}
-        <button className={primaryButton + " justify-self-start"}>
+        {/* Hosted Braino takes an extension as the collection it fills, known once the catalog loads. */}
+        <button
+          className={primaryButton + " justify-self-start"}
+          disabled={!collection && collections === null}
+        >
           {t("Open workspace")} <Arrow />
         </button>
       </form>
@@ -262,11 +235,11 @@ function WorkspacePicker() {
   );
 }
 
-// The directory's two shelves: plugins, and the collections built on them.
+// The directory's two shelves: extensions, and the collections built on them.
 function Sections() {
   const t = useT();
   const shelves = [
-    ["discover", t("Plugins")],
+    ["discover", t("Extensions")],
     ["collections", t("Collections")],
   ];
   return (
@@ -314,14 +287,14 @@ function Hero() {
       <div className="mx-auto flex max-w-6xl items-center gap-10 px-6 py-9 sm:py-12 lg:py-16">
         <div className="max-w-2xl space-y-5">
           <p className="font-mono text-xs uppercase tracking-widest text-primary">
-            {t("Plugin marketplace")}
+            {t("Extension marketplace")}
           </p>
           <h1 className="text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-5xl sm:leading-[1.1]">
             {t("Connect Braino to the tools your team already uses.")}
           </h1>
           <p className="text-pretty text-base text-muted-foreground sm:text-lg">
             {t(
-              "Maintainers review every plugin, sign each release and limit it to the access it declares. Browse here, then install from your workspace.",
+              "Maintainers review every extension, sign each release and limit it to the access it declares. Browse here, then add it to your workspace.",
             )}
           </p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs text-muted-foreground">
@@ -354,7 +327,7 @@ function Loading() {
       role="status"
       className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4"
     >
-      <span className="sr-only">{t("Loading plugins…")}</span>
+      <span className="sr-only">{t("Loading extensions…")}</span>
       {[0, 1, 2].map((card) => (
         <div
           key={card}
@@ -413,7 +386,7 @@ function Directory() {
       }),
     ),
   };
-  // The front page opens with the pitch; a plugin, the publishing guide and
+  // The front page opens with the pitch; an extension, the publishing guide and
   // the workspace picker get straight to the point.
   const landing = !picker && !plugin && view === "discover";
   return (
@@ -422,7 +395,7 @@ function Directory() {
         home={
           <a
             href="/"
-            aria-label={t("Braino plugin marketplace")}
+            aria-label={t("Braino extension marketplace")}
             className="inline-flex items-center hover:opacity-80"
           >
             <BrainoMark height={28} />
@@ -430,7 +403,7 @@ function Directory() {
         }
         badges={
           <span className="hidden truncate text-xs text-muted-foreground sm:block">
-            {t("Plugin marketplace")}
+            {t("Extension marketplace")}
           </span>
         }
         signedOutAction={
@@ -453,18 +426,20 @@ function Directory() {
       {landing && <Hero />}
       <PageMain className="flex-1 space-y-6 py-8">
         {!landing && !picker && (
-          <h1 className="sr-only">{t("Plugin marketplace")}</h1>
+          <h1 className="sr-only">{t("Extension marketplace")}</h1>
         )}
         {!picker && <Sections />}
         {picker ? (
-          <WorkspacePicker />
+          <WorkspacePicker collections={catalog?.listings ?? null} />
         ) : data && view === "collections" ? (
           <Collections listings={catalog.listings} />
         ) : data ? (
           <>
           <PluginMarketplace
             directoryOnly
-            directoryAction={(listed) => <InstallAction listed={listed} />}
+            directoryAction={(listed) => (
+              <InstallAction listed={listed} collections={catalog.listings} />
+            )}
             data={data}
             initialView={view}
             initialPlugin={plugin || undefined}
@@ -513,7 +488,7 @@ Promise.all([catalogs.load(locale), pageCatalogs.load(locale)]).then(
   ([braino, page]) => {
     const catalog = { ...braino, ...page };
     document.title =
-      (catalog["Plugin marketplace"] || "Plugin marketplace") + " · Braino";
+      (catalog["Extension marketplace"] || "Extension marketplace") + " · Braino";
     createRoot(document.getElementById("root")).render(
       <I18nProvider locale={locale} catalog={catalog}>
         <Directory />
