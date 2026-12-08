@@ -54,7 +54,11 @@ function collectionCard(entry) {
       publisher: listing.publisher,
       support: entry.listing.support,
       useCase,
-      ...(listing.fillsFrom ? { app: listing.fillsFrom.app } : {}),
+      // The app that fills it, and the extension that brings that app: hosted
+      // Braino gets an extension by adding the collection it fills.
+      ...(listing.fillsFrom
+        ? { app: listing.fillsFrom.app, pluginId: listing.fillsFrom.pluginId }
+        : {}),
       keywords: listing.keywords,
       records: listing.records.map(({ name, description }) => ({ name, description })),
       policies: listing.policies,

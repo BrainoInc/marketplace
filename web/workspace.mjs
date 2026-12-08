@@ -31,7 +31,7 @@ export function workspace(address, siteOrigin) {
     open(listed, collections) {
       if (hosted) {
         const filled = collections.find(
-          (collection) => collection.fillsFrom?.pluginId === listed.id,
+          (collection) => collection.pluginId === listed.id,
         );
         return filled ? add(filled.id) : null;
       }
