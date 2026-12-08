@@ -470,7 +470,7 @@ function Directory() {
             aria-label={t("Resources")}
             className="flex flex-wrap gap-x-5 gap-y-2 sm:ms-auto"
           >
-            <a href={repository + "#publish-a-plugin"}>
+            <a href={repository + "#publish-an-extension"}>
               {t("Publishing guide")}
             </a>
             <a href={repository + "/releases/tag/catalog"}>

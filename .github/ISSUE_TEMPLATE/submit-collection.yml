@@ -16,7 +16,7 @@ body:
     id: collection
     attributes:
       label: collection.json
-      description: The records it keeps, its policies and, if an app fills it, the source plugin and its map. Paste it here.
+      description: The records it keeps, its policies and, if an app fills it, the source extension and its map. Paste it here.
       render: json
     validations: {required: true}
   - type: textarea
@@ -28,8 +28,8 @@ body:
   - type: input
     id: plugin
     attributes:
-      label: Source plugin
-      description: The plugin that fills it, if any. It must be in the catalog already or submitted alongside.
+      label: Source extension
+      description: The extension that fills it, if any. It must be in the catalog already or submitted alongside.
   - type: input
     id: docs
     attributes: {label: Documentation, placeholder: "https://github.com/your-org/your-collection#readme"}

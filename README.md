@@ -1,24 +1,24 @@
-# Braino plugin marketplace
+# Braino extension marketplace
 
-This repository is the release catalog for Braino Open and Braino Hosted. Developers submit versioned WebAssembly plugins for review. Workspace owners install a release in Braino and configure the access its capability requires.
+This repository is the release catalog for Braino Open and Braino Hosted. Developers submit versioned WebAssembly extensions for review. On a self-hosted Braino, workspace owners install a release and configure the access its capability requires; on braino.dev, an extension is added as the collection it fills.
 
-Browse the [public plugin directory](https://marketplace.braino.dev). Choose a plugin and select **Review access** to continue in a Braino workspace. The public directory verifies the signed release catalog and uses the same interface as the workspace marketplace.
+Browse the [extension marketplace](https://marketplace.braino.dev). Choose an extension and select **Install** to continue in your Braino workspace. The marketplace verifies the signed release catalog and uses the same interface as the marketplace inside Braino Open.
 
-Anyone can browse **/plugins/directory** on a Braino Open installation with directory support. Search by name or publisher, filter by category, support or featured collection, and open a listing for its documentation and source. **Review access** opens the workspace installation flow. Workspace owners can manage their installed versions and collection grants there.
+A Braino Open installation has the same marketplace at **/extensions/marketplace**. Search by name or publisher, filter by category, support or featured collection, and open a listing for its documentation and source. Workspace owners manage their installed versions and collection grants under **/extensions**.
 
 ## Install the Notion importer
 
-1. Open **Plugins → Plugin marketplace** in Braino Open or **Workspace → App integrations → Plugin marketplace** in Hosted.
+1. Open **/extensions/marketplace** in Braino Open.
 2. Select **Notion importer** and review the publisher, version, capability, and network destination. Select **Install**.
-3. Create a Notion integration with read-content access and share the pages you want to import with it. Save its integration token in the Braino plugin settings.
+3. Create a Notion integration with read-content access and share the pages you want to import with it. Save its integration token in the extension's settings.
 4. Choose a Braino collection and select **Allow and start sync**. Pages become reference records in that collection. Repeat syncs update the records using their Notion page IDs.
 5. Select **Revoke** to stop future imports and keep existing records. A release that requests additional access requires fresh collection consent.
 
-## Publish a plugin
+## Publish an extension
 
-1. Implement a supported [Braino plugin capability](https://github.com/BrainoInc/braino/blob/main/packages/plugin-runtime/wit/plugin.wit). A source accepts a nullable cursor and returns documents with stable IDs plus the next cursor. A chat provider accepts messages and an optional response schema and returns content and a model ID. The [Notion](plugins/notion) and [Gemini](plugins/gemini-chat) plugins include working manifests.
+1. Implement a supported [Braino extension capability](https://github.com/BrainoInc/braino/blob/main/packages/plugin-runtime/wit/plugin.wit). A source accepts a nullable cursor and returns documents with stable IDs plus the next cursor. A chat provider accepts messages and an optional response schema and returns content and a model ID. The [Notion](plugins/notion) and [Gemini](plugins/gemini-chat) extensions include working manifests.
 2. Tag the source in your repository, attach the WASM component to that GitHub release, and calculate its SHA-256 digest. Publish installation and configuration instructions and a public issue tracker.
-3. [Submit the plugin for review](https://github.com/BrainoInc/marketplace/issues/new?template=submit-plugin.yml). Include the manifest, versioned component URL, digest, listing copy, documentation, tracker, a listing image and a repeatable test. The submission issue tracks feedback until the release is accepted or declined.
+3. [Submit the extension for review](https://github.com/BrainoInc/marketplace/issues/new?template=submit-extension.yml). Include the manifest, versioned component URL, digest, listing copy, documentation, tracker, a listing image and a repeatable test. The submission issue tracks feedback until the release is accepted or declined.
 4. You or a maintainer can then open a catalog pull request that links the submission. Place the manifest in this repository and add the release to [plugins.json](plugins.json). A typical community entry looks like this (replace the sample digest and URLs).
 
 ```json
@@ -35,7 +35,7 @@ Anyone can browse **/plugins/directory** on a Braino Open installation with dire
     "sourceUrl": "https://github.com/example-tools/notes",
     "documentationUrl": "https://github.com/example-tools/notes#installation",
     "iconUrl": "https://raw.githubusercontent.com/example-tools/notes/v1.0.0/logo.png",
-    "about": "What the plugin does, in plain text. A blank line starts a new paragraph.",
+    "about": "What the extension does, in plain text. A blank line starts a new paragraph.",
     "setup": ["Create an Example Notes token.", "Choose a collection and allow the sync."],
     "screenshots": [
       { "url": "https://raw.githubusercontent.com/example-tools/notes/v1.0.0/docs/sync.png", "alt": "A finished sync" }
@@ -44,20 +44,20 @@ Anyone can browse **/plugins/directory** on a Braino Open installation with dire
 }
 ```
 
-   `about`, `setup` and `screenshots` are optional and fill the plugin's own page: up to 4,000 characters of plain text, up to twelve steps, and up to six HTTPS images that each carry a description. `iconUrl` is optional too: a square HTTPS image for the plugin's tile, which otherwise shows the first letter of its name. The icons of the plugins kept in this repository are in `web/icons`, and the public directory serves them at `/icons`.
+   `about`, `setup` and `screenshots` are optional and fill the extension's own page: up to 4,000 characters of plain text, up to twelve steps, and up to six HTTPS images that each carry a description. `iconUrl` is optional too: a square HTTPS image for the extension's tile, which otherwise shows the first letter of its name. The icons of the extensions kept in this repository are in `web/icons`, and the marketplace serves them at `/icons`.
 
-5. Maintainers verify publisher ownership, inspect the tagged code and requested permissions, and exercise the plugin in a test workspace. CI validates the manifest, release asset and digest. A merge on main signs and publishes the reviewed catalog. The plugin then appears for compatible clients. Submit later releases under the same publisher and plugin ID, with a higher version for changed code or permissions.
+5. Maintainers verify publisher ownership, inspect the tagged code and requested permissions, and exercise the extension in a test workspace. CI validates the manifest, release asset and digest. A merge on main signs and publishes the reviewed catalog. The extension then appears for compatible clients. Submit later releases under the same publisher and extension ID, with a higher version for changed code or permissions.
 
 The directory labels support as official, community or partner. Maintainers can assign the editorial collections `noteworthy` or `popular` in `listing.featured`. These labels have no numeric install or rating threshold. The public directory reads the same reviewed metadata as the workspace marketplace.
 
 ## Publish a collection
 
-A collection is what a workspace adds: the records it keeps, the policies its agents follow and, when an app fills it, the source plugin that reads the app and which of its record types becomes which record. Braino creates the collection from it, checks every import against its records and briefs every agent with its policies.
+A collection is what a workspace adds: the records it keeps, the policies its agents follow and, when an app fills it, the source extension that reads the app and which of its record types becomes which record. Braino creates the collection from it, checks every import against its records and briefs every agent with its policies.
 
 1. Describe it in `collections.json`. Each record is a Braino node type (`reference`, `action`, `decision`, `intent`, `idea`, `rule`, `eval`, `log`, `state` or `principal`) with a `kind` that tells records of one node type apart. Policies are plain sentences, at most 20 of 500 characters.
 2. Name its use case as its one `listing.categories` entry: `Team communication`, `Version control`, `Issue tracking`, `Meetings`, `Docs and notes`, `Decisions`, `Product ideas`, `Testing`, `How your team works` or `Agents`. Add a collection lists every collection under its use case, beside the others that serve it.
-3. If an app fills it, name the source plugin in `fillsFrom.pluginId` and map the record types its documents carry (`record.type`) to your records. The plugin must already be in `plugins.json`. [Fireflies](plugins/fireflies) sends meetings and action items as typed records.
-4. [Submit the collection for review](https://github.com/BrainoInc/marketplace/issues/new?template=submit-collection.yml). Maintainers read its policies as closely as a plugin's code, since every agent in a workspace that adds it follows them.
+3. If an app fills it, name the source extension in `fillsFrom.pluginId` and map the record types its documents carry (`record.type`) to your records. The extension must already be in `plugins.json`. [Fireflies](plugins/fireflies) sends meetings and action items as typed records.
+4. [Submit the collection for review](https://github.com/BrainoInc/marketplace/issues/new?template=submit-collection.yml). Maintainers read its policies as closely as an extension's code, since every agent in a workspace that adds it follows them.
 5. Open a catalog pull request that adds the entry to [collections.json](collections.json):
 
 ```json
@@ -83,19 +83,19 @@ A collection is what a workspace adds: the records it keeps, the policies its ag
 }
 ```
 
-A merge on main signs the collections as `collections.json` beside the plugin catalog. A collection keeps its publisher; only Braino's own may name one of Braino's code templates.
+A merge on main signs the collections as `collections.json` beside the extension catalog. A collection keeps its publisher; only Braino's own may name one of Braino's code templates.
 
 ## Test Gemini Chat
 
-Gemini Chat is a pilot for clients that support installing chat providers from the catalog. The owner supplies a workspace Gemini API key, chooses a model, tests the connection and then selects the provider for workspace chat. Google receives the messages and context Braino supplies for each request. The plugin requests no collection grants or Google Workspace scopes.
+Gemini Chat is a pilot for clients that support installing chat providers from the catalog. The owner supplies a workspace Gemini API key, chooses a model, tests the connection and then selects the provider for workspace chat. Google receives the messages and context Braino supplies for each request. The extension requests no collection grants or Google Workspace scopes.
 
 ## Workspace ratings and install totals
 
-Each workspace installation contributes one install and can have one owner-managed rating from 1 to 5. Updating the rating replaces its previous score. Plugin upgrades retain the rating. Uninstalling removes the install and the rating. Public listings show the average and the number of workspaces that rated.
+Each workspace installation contributes one install and can have one owner-managed rating from 1 to 5. Updating the rating replaces its previous score. Extension upgrades retain the rating. Uninstalling removes the install and the rating. Public listings show the average and the number of workspaces that rated.
 
 A standalone Braino database reports its local totals. To combine totals across deployments that expose the Braino statistics endpoint, run the statistics service in this repository.
 
-1. Set a distinct random `BRAINO_MARKETPLACE_REPORT_TOKEN` on each participating deployment. Its authenticated `/api/v1/marketplace/statistics` endpoint returns a database identifier and aggregate counts for reviewed catalog plugins.
+1. Set a distinct random `BRAINO_MARKETPLACE_REPORT_TOKEN` on each participating deployment. Its authenticated `/api/v1/marketplace/statistics` endpoint returns a database identifier and aggregate counts for reviewed catalog extensions.
 2. Set `MARKETPLACE_STATISTICS_SOURCES` on the registry to a JSON array of reporter URLs and their credentials, for example `[{"url":"https://open.example/api/v1/marketplace/statistics","token":"<report token>"}]`. Run `npm run start:statistics` behind your HTTPS endpoint. The service listens on 127.0.0.1:8080 by default. Override `HOST` and `PORT` when needed.
 3. Set `BRAINO_MARKETPLACE_STATISTICS_URL` on clients to the public service URL ending in `/v1/plugin-statistics`. Register each authoritative database once. Replicas share a database identifier and contribute once. If a reporter is unreachable, listings show that statistics are unavailable. A new catalog entry gets global totals once every source recognizes it.
 
