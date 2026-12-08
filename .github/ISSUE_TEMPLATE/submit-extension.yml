@@ -1,16 +1,16 @@
-name: Submit a plugin
-description: Submit a third-party plugin or a new release for marketplace review.
-title: "[Plugin submission] "
+name: Submit an extension
+description: Submit a third-party extension or a new release for marketplace review.
+title: "[Extension submission] "
 body:
   - type: input
     id: publisher
     attributes:
-      label: Plugin and publisher
-      description: Include the plugin ID and your role in maintaining its source repository.
+      label: Extension and publisher
+      description: Include the extension ID and your role in maintaining its source repository.
     validations: {required: true}
   - type: input
     id: project
-    attributes: {label: Source repository, placeholder: "https://github.com/your-org/your-plugin"}
+    attributes: {label: Source repository, placeholder: "https://github.com/your-org/your-extension"}
     validations: {required: true}
   - type: textarea
     id: release
@@ -22,13 +22,13 @@ body:
     id: description
     attributes:
       label: Short description
-      description: One sentence for the plugin's card in the directory.
+      description: One sentence for the extension's card in the directory.
     validations: {required: true}
   - type: textarea
     id: about
     attributes:
       label: About
-      description: What the plugin does, what it sends where, and what it leaves behind when removed. Plain text, up to 4,000 characters. A blank line starts a new paragraph.
+      description: What the extension does, what it sends where, and what it leaves behind when removed. Plain text, up to 4,000 characters. A blank line starts a new paragraph.
     validations: {required: true}
   - type: textarea
     id: setup
@@ -44,7 +44,7 @@ body:
     validations: {required: true}
   - type: input
     id: logo
-    attributes: {label: Logo, placeholder: "https://raw.githubusercontent.com/your-org/your-plugin/v1.0.0/logo.png"}
+    attributes: {label: Logo, placeholder: "https://raw.githubusercontent.com/your-org/your-extension/v1.0.0/logo.png"}
   - type: textarea
     id: screenshots
     attributes:
@@ -54,7 +54,7 @@ body:
     id: docs
     attributes:
       label: Full documentation
-      description: A link to the complete installation and configuration guide. The plugin's page shows the About text and setup steps above; this link is for everything else.
+      description: A link to the complete installation and configuration guide. The extension's page shows the About text and setup steps above; this link is for everything else.
     validations: {required: true}
   - type: input
     id: issues
@@ -64,5 +64,5 @@ body:
     id: review
     attributes:
       label: Permissions and test instructions
-      description: List requested capabilities, network hosts and credential names. Describe how to verify the plugin with test data. Keep credentials out of this public issue.
+      description: List requested capabilities, network hosts and credential names. Describe how to verify the extension with test data. Keep credentials out of this public issue.
     validations: {required: true}
