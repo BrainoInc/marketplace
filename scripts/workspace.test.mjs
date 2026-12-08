@@ -3,10 +3,8 @@ import { test } from "node:test";
 import { workspace } from "../web/workspace.mjs";
 
 const site = "https://marketplace.braino.dev";
-const meetings = {
-  id: "braino.meetings",
-  fillsFrom: { app: "Fireflies", pluginId: "braino.fireflies" },
-};
+// A collection as the directory's catalog (/api/catalog) gives it.
+const meetings = { id: "braino.meetings", app: "Fireflies", pluginId: "braino.fireflies" };
 const collections = [meetings];
 
 test("a hosted workspace gets an extension by adding the collection it fills", () => {
