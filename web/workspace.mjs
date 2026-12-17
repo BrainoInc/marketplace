@@ -3,7 +3,10 @@
 // and collection to it:
 // - hosted Braino has no extension store of its own: an extension is something
 //   that fills a collection there, so getting one means adding that collection;
-// - a self-hosted Braino installs it from its own store (/extensions).
+// - a self-hosted Braino has no store of its own either: Install sends its
+//   owner back to it, where they review the extension's access and confirm.
+//   /extensions/marketplace?plugin=<id> is the address every released
+//   instance answers (newer ones pass it on to /extensions/install).
 export function workspace(address, siteOrigin) {
   let url;
   try {
@@ -45,4 +48,13 @@ export function workspace(address, siteOrigin) {
     // Where this workspace adds one of the marketplace's collections.
     add,
   };
+}
+
+// The workspace a Braino instance names when it links here
+// (?workspace=<its address>), so its owner needn't type it. It is checked like
+// a typed address, and it only says where Install leads, never installs: the
+// instance asks its signed-in owner to review and confirm first.
+export function linkedWorkspace(search, siteOrigin) {
+  const named = new URLSearchParams(search).get("workspace");
+  return named ? workspace(named, siteOrigin) : null;
 }
