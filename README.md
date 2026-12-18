@@ -2,7 +2,7 @@
 
 This repository is the release catalog for Braino Open and Braino Hosted. Developers submit versioned WebAssembly extensions for review. On a self-hosted Braino, workspace owners install a release and configure the access its capability requires; on braino.dev, an extension is added as the collection it fills.
 
-Browse the [extension marketplace](https://marketplace.braino.dev). Choose an extension and select **Install** to continue in your Braino workspace. The marketplace verifies the signed release catalog and uses the same interface as the marketplace inside Braino Open.
+Browse the [extension marketplace](https://marketplace.braino.dev), the only place extensions are listed. Choose an extension and select **Install** to continue in your Braino workspace: braino.dev adds the collection the extension fills, and a self-hosted Braino shows its owner the access the extension asks for and installs it once they confirm. The first time, the marketplace asks for your workspace's address and remembers it in this browser; the Extensions link in a self-hosted Braino brings that address along. The marketplace verifies the signed release catalog.
 
 A Braino Open installation has the same marketplace at **/extensions/marketplace**. Search by name or publisher, filter by category, support or featured collection, and open a listing for its documentation and source. Workspace owners manage their installed versions and collection grants under **/extensions**.
 

@@ -28,7 +28,7 @@ import {
 import { themeFromCookies } from "../app/lib/theme";
 import { catalogs } from "../app/locales/catalog";
 import { pageCatalogs } from "./locales/catalog";
-import { workspace } from "./workspace.mjs";
+import { linkedWorkspace, workspace } from "./workspace.mjs";
 import "./style.css";
 
 const repository = "https://github.com/BrainoInc/marketplace";
@@ -69,6 +69,16 @@ function Arrow({ back = false }) {
       {back ? "←" : "→"}
     </span>
   );
+}
+
+// A Braino instance that links here names itself: remember it as if picked.
+const linked = linkedWorkspace(location.search, location.origin);
+if (linked) {
+  try {
+    localStorage.setItem(workspaceKey, linked.address);
+  } catch {
+    // Private browsing: it is just not remembered.
+  }
 }
 
 // The reader's last workspace, so the next extension is one click from it.

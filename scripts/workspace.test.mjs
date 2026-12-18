@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { workspace } from "../web/workspace.mjs";
+import { linkedWorkspace, workspace } from "../web/workspace.mjs";
 
 const site = "https://marketplace.braino.dev";
 // A collection as the directory's catalog (/api/catalog) gives it.
@@ -21,7 +21,7 @@ test("a hosted workspace has no page for an extension that fills no collection",
   assert.equal(acme.open({ id: "braino.gemini-chat" }, collections), null);
 });
 
-test("a self-hosted Braino installs an extension from its own store", () => {
+test("a self-hosted Braino installs an extension back on the instance, after its owner confirms", () => {
   const own = workspace("https://braino.example.com/", site);
   assert.equal(
     own.open({ id: "braino.fireflies" }, collections),
@@ -48,4 +48,34 @@ test("refuses an address that isn't an HTTPS workspace", () => {
   assert.equal(workspace("http://braino.example.com", site), null);
   assert.equal(workspace("https://braino.dev/workspaces/acme/settings", site), null);
   assert.equal(workspace(site, site), null);
+});
+
+test("takes the workspace an instance names when it links here, checked like a typed one", () => {
+  const named = linkedWorkspace(
+    "?workspace=https%3A%2F%2Fstudio.example.org&plugin=braino.notion",
+    site,
+  );
+  assert.equal(named.address, "https://studio.example.org");
+  assert.equal(named.hosted, false);
+  assert.equal(
+    named.open({ id: "braino.notion" }, collections),
+    "https://studio.example.org/extensions/marketplace?view=discover&plugin=braino.notion",
+  );
+  assert.equal(
+    linkedWorkspace("?workspace=https%3A%2F%2Fbraino.dev%2Fworkspaces%2Facme", site).name,
+    "braino.dev/acme",
+  );
+});
+
+test("ignores a linked workspace that isn't an HTTPS workspace address", () => {
+  assert.equal(linkedWorkspace("", site), null);
+  assert.equal(linkedWorkspace("?plugin=braino.notion", site), null);
+  for (const address of [
+    "http://studio.example.org",
+    "https://owner:secret@studio.example.org",
+    "https://studio.example.org/extensions/install",
+    "javascript:alert(1)",
+    site,
+  ])
+    assert.equal(linkedWorkspace("?" + new URLSearchParams({ workspace: address }), site), null);
 });
