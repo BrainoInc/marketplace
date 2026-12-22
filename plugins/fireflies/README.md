@@ -1,4 +1,4 @@
-# Fireflies meeting notes
+# Fireflies
 
 Imports the meetings Fireflies.ai recorded into a Braino collection as reference records.
 

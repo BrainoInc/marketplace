@@ -55,7 +55,7 @@ The directory labels support as official, community or partner. Maintainers can 
 A collection is what a workspace adds: the records it keeps, the policies its agents follow and, when an app fills it, the source extension that reads the app and which of its record types becomes which record. Braino creates the collection from it, checks every import against its records and briefs every agent with its policies.
 
 1. Describe it in `collections.json`. Each record is a Braino node type (`reference`, `action`, `decision`, `intent`, `idea`, `rule`, `eval`, `log`, `state` or `principal`) with a `kind` that tells records of one node type apart. Policies are plain sentences, at most 20 of 500 characters.
-2. Name its use case as its one `listing.categories` entry: `Team communication`, `Version control`, `Issue tracking`, `Meetings`, `Docs and notes`, `Decisions`, `Product ideas`, `Testing`, `How your team works` or `Agents`. Add a collection lists every collection under its use case, beside the others that serve it.
+2. Name its use case as its one `listing.categories` entry: `Team communication and meetings`, `Version control`, `Issue tracking`, `Docs and notes`, `Decisions`, `Product ideas`, `Testing`, `How your team works` or `Agents`. Add a collection lists every collection under its use case, beside the others that serve it.
 3. If an app fills it, name the source extension in `fillsFrom.pluginId` and map the record types its documents carry (`record.type`) to your records. The extension must already be in `plugins.json`. [Fireflies](plugins/fireflies) sends meetings and action items as typed records.
 4. [Submit the collection for review](https://github.com/BrainoInc/marketplace/issues/new?template=submit-collection.yml). Maintainers read its policies as closely as an extension's code, since every agent in a workspace that adds it follows them.
 5. Open a catalog pull request that adds the entry to [collections.json](collections.json):
@@ -83,7 +83,7 @@ A collection is what a workspace adds: the records it keeps, the policies its ag
 }
 ```
 
-A merge on main signs the collections as `collections.json` beside the extension catalog. A collection keeps its publisher; only Braino's own may name one of Braino's code templates.
+By default a merge on main signs the collections as `collections.json` beside the extension catalog. Include `[skip publish]` in the squash commit message to validate a merge without publishing it. The next ordinary merge or manual run on main publishes the full catalog. A collection keeps its publisher. Only Braino's own may name one of Braino's code templates.
 
 ## Test Gemini Chat
 

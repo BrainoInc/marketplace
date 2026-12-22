@@ -72,6 +72,10 @@ async function readPublishedCatalog() {
     readSigned("catalog.json"),
     readSigned("collections.json", []),
   ]);
+  return directoryCatalog(entries, collections);
+}
+
+export function directoryCatalog(entries, collections) {
   const plugins = entries.flatMap((entry) => {
     let manifest;
     try {

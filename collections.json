@@ -1,11 +1,11 @@
 [
   {
     "id": "braino.meetings",
-    "name": "Meetings",
-    "description": "Every recorded meeting, with who came and who owes what, each action item a record linked to its meeting.",
+    "name": "Fireflies",
+    "description": "Meetings recorded in Fireflies, with summaries, transcripts and action items linked to each meeting.",
     "publisher": "Braino",
     "issuesUrl": "https://github.com/BrainoInc/marketplace/issues",
-    "keywords": ["calls", "standups", "transcripts", "recordings", "action items", "zoom"],
+    "keywords": ["meetings", "calls", "standups", "transcripts", "recordings", "action items"],
     "records": [
       {
         "name": "Meeting",
