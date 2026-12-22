@@ -1,8 +1,8 @@
 {
   "protocolVersion": 2,
   "id": "braino.fireflies",
-  "version": "1.1.0",
-  "name": "Fireflies meeting notes",
+  "version": "1.1.1",
+  "name": "Fireflies",
   "capabilities": { "source.pull": 1 },
   "permissions": { "network": ["api.fireflies.ai"] },
   "secretSchema": {

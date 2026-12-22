@@ -77,7 +77,7 @@ test("a collection names one use case, which Add a collection lists it under", a
   for (const categories of [["Project Management"], ["Issue tracking", "Meetings"]]) {
     await assert.rejects(
       build(t, [{ ...roadmap, listing: { ...roadmap.listing, categories } }]),
-      /use case as its one category: Team communication, Version control/,
+      /use case as its one category: Team communication and meetings, Version control/,
     );
   }
 });
