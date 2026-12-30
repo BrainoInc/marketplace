@@ -1,7 +1,7 @@
 .git
 .github
 plugins
-dist
+/dist
 site-dist
 node_modules
 .env*
