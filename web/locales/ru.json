@@ -5,7 +5,7 @@
   "Back to the collection": "Назад к коллекции",
   "Back to the extension": "Назад к расширению",
   "Braino extension marketplace": "Маркетплейс расширений Braino",
-  "Braino on braino.dev doesn't use this extension. A self-hosted Braino can install it.": "Braino на braino.dev не использует это расширение. Его можно установить в Braino на собственном сервере.",
+  "Braino on {host} doesn't use this extension. A self-hosted Braino can install it.": "Braino на {host} не использует это расширение. Его можно установить в Braino на собственном сервере.",
   "Collections": "Коллекции",
   "Connect Braino to the tools your team already uses.": "Подключите Braino к инструментам, которыми ваша команда уже пользуется.",
   "Declared access": "Заявленный доступ",

@@ -5,7 +5,7 @@
   "Back to the collection": "コレクションに戻る",
   "Back to the extension": "拡張機能に戻る",
   "Braino extension marketplace": "Braino 拡張機能マーケットプレイス",
-  "Braino on braino.dev doesn't use this extension. A self-hosted Braino can install it.": "braino.dev の Braino はこの拡張機能を使いません。セルフホストの Braino ならインストールできます。",
+  "Braino on {host} doesn't use this extension. A self-hosted Braino can install it.": "{host} の Braino はこの拡張機能を使いません。セルフホストの Braino ならインストールできます。",
   "Collections": "コレクション",
   "Connect Braino to the tools your team already uses.": "チームがすでに使っているツールに Braino をつなげましょう。",
   "Declared access": "宣言されたアクセス",

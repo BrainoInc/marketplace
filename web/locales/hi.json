@@ -5,7 +5,7 @@
   "Back to the collection": "संग्रह पर वापस जाएं",
   "Back to the extension": "एक्सटेंशन पर वापस जाएँ",
   "Braino extension marketplace": "Braino एक्सटेंशन मार्केटप्लेस",
-  "Braino on braino.dev doesn't use this extension. A self-hosted Braino can install it.": "braino.dev पर Braino इस एक्सटेंशन का उपयोग नहीं करता। सेल्फ़-होस्टेड Braino इसे इंस्टॉल कर सकता है।",
+  "Braino on {host} doesn't use this extension. A self-hosted Braino can install it.": "{host} पर Braino इस एक्सटेंशन का उपयोग नहीं करता। सेल्फ़-होस्टेड Braino इसे इंस्टॉल कर सकता है।",
   "Collections": "संग्रह",
   "Connect Braino to the tools your team already uses.": "Braino को उन टूल से जोड़ें जिन्हें आपकी टीम पहले से इस्तेमाल करती है।",
   "Declared access": "घोषित ऐक्सेस",

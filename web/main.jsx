@@ -28,7 +28,7 @@ import {
 import { themeFromCookies } from "../app/lib/theme";
 import { catalogs } from "../app/locales/catalog";
 import { pageCatalogs } from "./locales/catalog";
-import { linkedWorkspace, workspace } from "./workspace.mjs";
+import { hostedDomain, linkedWorkspace, workspace } from "./workspace.mjs";
 import "./style.css";
 
 const repository = "https://github.com/BrainoInc/marketplace";
@@ -43,8 +43,9 @@ const collection = query.get("collection") ?? "";
 const pickerPath = "/extensions/marketplace";
 const picker = [pickerPath, "/plugins/marketplace"].includes(location.pathname);
 // Said where hosted Braino has no use for an extension: it fills no collection.
+const host = hostedDomain(location.origin);
 const hostedHasNoUse = msg(
-  "Braino on braino.dev doesn't use this extension. A self-hosted Braino can install it.",
+  "Braino on {host} doesn't use this extension. A self-hosted Braino can install it.",
 );
 // The reader's theme and language, saved in this browser the way a workspace
 // saves them.
@@ -117,7 +118,7 @@ function InstallAction({ listed, collections }) {
           <Arrow />
         </a>
       ) : (
-        <p className="max-w-xs text-sm text-muted-foreground">{t(hostedHasNoUse)}</p>
+        <p className="max-w-xs text-sm text-muted-foreground">{t(hostedHasNoUse, { host })}</p>
       )}
       <a href={picker} className="font-mono text-xs">
         {t("Use another workspace")}
@@ -175,7 +176,7 @@ function WorkspacePicker({ collections }) {
       // Private browsing: the workspace opens all the same, it is just not remembered.
     }
     const href = collection ? chosen.add(collection) : chosen.open(listed, collections ?? []);
-    if (!href) return setError(t(hostedHasNoUse));
+    if (!href) return setError(t(hostedHasNoUse, { host }));
     location.assign(href);
   }
   return (
@@ -418,8 +419,8 @@ function Directory() {
         }
         signedOutAction={
           <nav aria-label="Braino" className="flex items-center gap-4">
-            <a href="https://braino.dev" className="hidden sm:block">
-              braino.dev
+            <a href={`https://${host}`} className="hidden sm:block">
+              {host}
             </a>
             <a href={repository}>GitHub</a>
           </nav>

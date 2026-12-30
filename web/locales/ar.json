@@ -5,7 +5,7 @@
   "Back to the collection": "العودة إلى المجموعة",
   "Back to the extension": "العودة إلى الإضافة",
   "Braino extension marketplace": "سوق إضافات Braino",
-  "Braino on braino.dev doesn't use this extension. A self-hosted Braino can install it.": "لا يستخدم Braino على braino.dev هذه الإضافة. يمكن لـ Braino المستضاف ذاتيًا تثبيتها.",
+  "Braino on {host} doesn't use this extension. A self-hosted Braino can install it.": "لا يستخدم Braino على {host} هذه الإضافة. يمكن لـ Braino المستضاف ذاتيًا تثبيتها.",
   "Collections": "المجموعات",
   "Connect Braino to the tools your team already uses.": "اربط Braino بالأدوات التي يستخدمها فريقك بالفعل.",
   "Declared access": "صلاحيات وصول معلنة",

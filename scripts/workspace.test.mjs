@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { linkedWorkspace, workspace } from "../web/workspace.mjs";
+import { hostedDomain, linkedWorkspace, workspace } from "../web/workspace.mjs";
 
 const site = "https://marketplace.braino.dev";
 // A collection as the directory's catalog (/api/catalog) gives it.
@@ -78,4 +78,17 @@ test("ignores a linked workspace that isn't an HTTPS workspace address", () => {
     site,
   ])
     assert.equal(linkedWorkspace("?" + new URLSearchParams({ workspace: address }), site), null);
+});
+
+test("the directory links to the matching Braino site and can open a workspace there", () => {
+  for (const domain of ["braino.dev", "braino.xyz"]) {
+    const directory = "https://marketplace." + domain;
+    assert.equal(hostedDomain(directory), domain);
+    const url = "https://" + domain + "/workspaces/acme";
+    assert.equal(
+      workspace(url, directory).open({ id: "braino.fireflies" }, collections),
+      url + "/collections/add/braino.meetings",
+    );
+  }
+  assert.equal(hostedDomain("https://marketplace.braino.xyz.example.org"), "braino.dev");
 });

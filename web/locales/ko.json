@@ -5,7 +5,7 @@
   "Back to the collection": "컬렉션으로 돌아가기",
   "Back to the extension": "확장 프로그램으로 돌아가기",
   "Braino extension marketplace": "Braino 확장 프로그램 마켓플레이스",
-  "Braino on braino.dev doesn't use this extension. A self-hosted Braino can install it.": "braino.dev의 Braino는 이 확장 프로그램을 사용하지 않습니다. 자체 호스팅 Braino에서는 설치할 수 있습니다.",
+  "Braino on {host} doesn't use this extension. A self-hosted Braino can install it.": "{host}의 Braino는 이 확장 프로그램을 사용하지 않습니다. 자체 호스팅 Braino에서는 설치할 수 있습니다.",
   "Collections": "컬렉션",
   "Connect Braino to the tools your team already uses.": "팀이 이미 사용하는 도구에 Braino를 연결하세요.",
   "Declared access": "선언된 접근 권한",

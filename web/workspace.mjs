@@ -1,5 +1,10 @@
+// Preview deployments must never select a destination from an arbitrary hostname.
+export function hostedDomain(siteOrigin) {
+  return siteOrigin === "https://marketplace.braino.xyz" ? "braino.xyz" : "braino.dev";
+}
+
 // A workspace is an HTTPS Braino instance, or one workspace on hosted Braino
-// (https://braino.dev/workspaces/<handle>). The directory hands each extension
+// (https://braino.xyz/workspaces/<handle>). The directory hands each extension
 // and collection to it:
 // - hosted Braino has no extension store of its own: an extension is something
 //   that fills a collection there, so getting one means adding that collection;
