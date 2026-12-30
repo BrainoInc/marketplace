@@ -1,0 +1,14 @@
+{
+  "name": "@braino/plugin-runtime",
+  "version": "0.1.88",
+  "private": true,
+  "type": "module",
+  "license": "MPL-2.0",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./wit/plugin.wit": "./wit/plugin.wit"
+  }
+}

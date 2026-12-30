@@ -4,3 +4,4 @@ dist/
 site-dist/
 .vercel/
 .env*
+!vendor/plugin-runtime/dist/
