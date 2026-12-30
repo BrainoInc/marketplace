@@ -5,7 +5,7 @@
   "Back to the collection": "Voltar à coleção",
   "Back to the extension": "Voltar à extensão",
   "Braino extension marketplace": "Marketplace de extensões do Braino",
-  "Braino on braino.dev doesn't use this extension. A self-hosted Braino can install it.": "O Braino em braino.dev não usa esta extensão. Um Braino auto-hospedado pode instalá-la.",
+  "Braino on {host} doesn't use this extension. A self-hosted Braino can install it.": "O Braino em {host} não usa esta extensão. Um Braino auto-hospedado pode instalá-la.",
   "Collections": "Coleções",
   "Connect Braino to the tools your team already uses.": "Conecte o Braino às ferramentas que sua equipe já usa.",
   "Declared access": "Acesso declarado",

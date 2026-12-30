@@ -5,7 +5,7 @@
   "Back to the collection": "返回集合",
   "Back to the extension": "返回扩展",
   "Braino extension marketplace": "Braino 扩展市场",
-  "Braino on braino.dev doesn't use this extension. A self-hosted Braino can install it.": "braino.dev 上的 Braino 不使用此扩展。自托管的 Braino 可以安装它。",
+  "Braino on {host} doesn't use this extension. A self-hosted Braino can install it.": "{host} 上的 Braino 不使用此扩展。自托管的 Braino 可以安装它。",
   "Collections": "集合",
   "Connect Braino to the tools your team already uses.": "将 Braino 连接到你的团队已在使用的工具。",
   "Declared access": "声明的访问权限",
