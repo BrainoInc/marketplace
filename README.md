@@ -16,7 +16,7 @@ A Braino Open installation has the same marketplace at **/extensions/marketplace
 
 ## Publish an extension
 
-1. Implement a supported [Braino extension capability](https://github.com/BrainoInc/braino/blob/main/packages/plugin-runtime/wit/plugin.wit). A source accepts a nullable cursor and returns documents with stable IDs plus the next cursor. A chat provider accepts messages and an optional response schema and returns content and a model ID. The [Notion](plugins/notion) and [Gemini](plugins/gemini-chat) extensions include working manifests.
+1. Implement a supported [Braino extension capability](vendor/plugin-runtime/wit/plugin.wit). A source accepts a nullable cursor and returns documents with stable IDs plus the next cursor. A chat provider accepts messages and an optional response schema and returns content and a model ID. The [Notion](plugins/notion) and [Gemini](plugins/gemini-chat) extensions include working manifests.
 2. Tag the source in your repository, attach the WASM component to that GitHub release, and calculate its SHA-256 digest. Publish installation and configuration instructions and a public issue tracker.
 3. [Submit the extension for review](https://github.com/BrainoInc/marketplace/issues/new?template=submit-extension.yml). Include the manifest, versioned component URL, digest, listing copy, documentation, tracker, a listing image and a repeatable test. The submission issue tracks feedback until the release is accepted or declined.
 4. You or a maintainer can then open a catalog pull request that links the submission. Place the manifest in this repository and add the release to [plugins.json](plugins.json). A typical community entry looks like this (replace the sample digest and URLs).
@@ -114,3 +114,15 @@ corepack pnpm build
 ```
 
 The release job promotes the components validated by CI, names them by their digest, and signs the catalog with its GitHub Actions identity. Braino verifies the signature, the signing workflow and the downloaded component before installation. The [published catalog](https://github.com/BrainoInc/marketplace/releases/tag/catalog) is shared by both editions. The [Mattermost marketplace](https://github.com/mattermost/mattermost-marketplace) is the reference for the reviewed release index and admin discovery flow.
+
+## Runtime updates
+
+The catalog builder and API share the checked-in [plugin interface](vendor/plugin-runtime/wit/plugin.wit).
+The runtime is a generated distribution. Submit changes upstream, then replace
+the entire directory with the reviewed Marketplace runtime artifact. Refresh
+the lockfile and run the tests before merging. Include `[skip publish]` in the
+merge title when changing only the runtime so the signed catalog stays put.
+
+The initial distribution uses the [MPL-2.0 sources at v0.1.88](https://github.com/BrainoInc/braino/tree/v0.1.88/packages/plugin-runtime).
+The runtime source and WIT are unchanged from v0.1.87. Keep the license and
+corresponding source available with future updates.
